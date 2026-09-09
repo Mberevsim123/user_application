@@ -1,0 +1,404 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Dashboard · Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-dashboard">
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Dashboard</h1>
+            <p class="admin-page-subtitle">Welcome back, {{ session.get('username', 'Admin') }}. Here's what's happening.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('app.index') }}" target="_blank" class="btn btn-secondary btn-small">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                View Site
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="admin-stats-grid">
+        <div class="stat-card">
+            <div class="stat-card-icon projects">📐</div>
+            <div class="stat-card-content">
+                <span class="stat-card-number">{{ stats.projects.total|default(0) }}</span>
+                <span class="stat-card-label">Total Projects</span>
+                <span class="stat-card-sub">{{ stats.projects.published|default(0) }} published</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-icon skills">⚡</div>
+            <div class="stat-card-content">
+                <span class="stat-card-number">{{ stats.skills.total|default(0) }}</span>
+                <span class="stat-card-label">Skills</span>
+                <span class="stat-card-sub">{{ stats.skills.categories|default(0) }} categories</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-icon projects">🏷</div>
+            <div class="stat-card-content">
+                <span class="stat-card-number">{{ stats.tags.total|default(0) }}</span>
+                <span class="stat-card-label">Tags</span>
+                <span class="stat-card-sub">shared taxonomy</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-icon messages">✉️</div>
+            <div class="stat-card-content">
+                <span class="stat-card-number">{{ stats.messages.unread|default(0) }}</span>
+                <span class="stat-card-label">Unread Messages</span>
+                <span class="stat-card-sub">{{ stats.messages.total|default(0) }} total</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-card-icon certifications">🎓</div>
+            <div class="stat-card-content">
+                <span class="stat-card-number">{{ stats.certifications.total|default(0) }}</span>
+                <span class="stat-card-label">Certifications</span>
+                <span class="stat-card-sub">{{ stats.certifications.verified|default(0) }} verified</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="admin-dashboard-grid">
+        <!-- Recent Projects -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">Recent Projects</h3>
+                <a href="{{ url_for('admin.projects') }}" class="admin-card-link">View All →</a>
+            </div>
+            <div class="admin-card-body">
+                {% if recent_projects %}
+                    <ul class="admin-recent-list">
+                        {% for project in recent_projects %}
+                            <li class="admin-recent-item">
+                                <div class="recent-item-info">
+                                    <span class="recent-item-title">{{ project.title }}</span>
+                                    <span class="recent-item-status status-{{ project.status }}">{{ project.status|title }}</span>
+                                </div>
+                                <span class="recent-item-date">{{ project.created_at.strftime('%b %d, %Y') if project.created_at else '' }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="admin-empty-state">No projects yet. <a href="{{ url_for('admin.create_project') }}">Create your first project →</a></p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Messages -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">Recent Messages</h3>
+                <a href="{{ url_for('admin.messages') }}" class="admin-card-link">View All →</a>
+            </div>
+            <div class="admin-card-body">
+                {% if recent_messages %}
+                    <ul class="admin-recent-list">
+                        {% for message in recent_messages %}
+                            <li class="admin-recent-item">
+                                <div class="recent-item-info">
+                                    <span class="recent-item-title">{{ message.sender_name }}</span>
+                                    <span class="recent-item-subject">{{ message.subject|truncate(50) }}</span>
+                                </div>
+                                <span class="recent-item-date">{{ message.created_at.strftime('%b %d, %Y') if message.created_at else '' }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="admin-empty-state">No messages yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Status -->
+    <div class="admin-card admin-profile-status">
+        <div class="admin-card-header">
+            <h3 class="admin-card-title">Profile Status</h3>
+        </div>
+        <div class="admin-card-body">
+            <div class="profile-status-grid">
+                <div class="status-item {% if stats.profile.exists %}status-complete{% else %}status-incomplete{% endif %}">
+                    <span class="status-icon">{% if stats.profile.exists %}✓{% else %}✕{% endif %}</span>
+                    <span class="status-label">Profile</span>
+                    <span class="status-detail">{% if stats.profile.exists %}{{ stats.profile.name }}{% else %}Not set up{% endif %}</span>
+                </div>
+                <div class="status-item {% if stats.profile.has_social %}status-complete{% else %}status-incomplete{% endif %}">
+                    <span class="status-icon">{% if stats.profile.has_social %}✓{% else %}✕{% endif %}</span>
+                    <span class="status-label">Social Links</span>
+                    <span class="status-detail">{% if stats.profile.has_social %}Connected{% else %}Not connected{% endif %}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-dashboard {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+
+    .admin-page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: var(--spacing-md);
+    }
+
+    .admin-page-title {
+        font-size: var(--font-size-3xl);
+        font-weight: 700;
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .admin-page-subtitle {
+        color: var(--text-secondary);
+        font-size: var(--font-size-base);
+    }
+
+    .admin-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: var(--spacing-md);
+    }
+
+    .stat-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-lg);
+        padding: var(--spacing-lg);
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md);
+        transition: border-color var(--transition-fast);
+    }
+
+    .stat-card:hover {
+        border-color: var(--border-hover);
+    }
+
+    .stat-card-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--border-radius);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--font-size-xl);
+        flex-shrink: 0;
+    }
+
+    .stat-card-icon.projects { background: rgba(79, 140, 255, 0.15); }
+    .stat-card-icon.skills { background: rgba(52, 199, 89, 0.15); }
+    .stat-card-icon.messages { background: rgba(255, 149, 0, 0.15); }
+    .stat-card-icon.certifications { background: rgba(175, 82, 222, 0.15); }
+
+    .stat-card-content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .stat-card-number {
+        font-size: var(--font-size-2xl);
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .stat-card-label {
+        font-size: var(--font-size-sm);
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .stat-card-sub {
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
+    }
+
+    .admin-dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-xl);
+    }
+
+    .admin-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-lg);
+        overflow: hidden;
+    }
+
+    .admin-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--spacing-lg);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .admin-card-title {
+        font-size: var(--font-size-base);
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .admin-card-link {
+        font-size: var(--font-size-sm);
+        color: var(--text-secondary);
+        text-decoration: none;
+        transition: color var(--transition-fast);
+    }
+
+    .admin-card-link:hover {
+        color: var(--accent-color);
+    }
+
+    .admin-card-body {
+        padding: var(--spacing-lg);
+    }
+
+    .admin-recent-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-md);
+    }
+
+    .admin-recent-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--spacing-sm) 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .admin-recent-item:last-child {
+        border-bottom: none;
+    }
+
+    .recent-item-info {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xs);
+    }
+
+    .recent-item-title {
+        font-size: var(--font-size-sm);
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+
+    .recent-item-subject {
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
+    }
+
+    .recent-item-status {
+        font-size: var(--font-size-xs);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .recent-item-status.status-published { color: var(--success); }
+    .recent-item-status.status-draft { color: var(--warning); }
+    .recent-item-status.status-archived { color: var(--text-muted); }
+
+    .recent-item-date {
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
+        flex-shrink: 0;
+    }
+
+    .admin-empty-state {
+        color: var(--text-muted);
+        font-size: var(--font-size-sm);
+    }
+
+    .admin-empty-state a {
+        color: var(--accent-color);
+        text-decoration: none;
+    }
+
+    .admin-empty-state a:hover {
+        text-decoration: underline;
+    }
+
+    .admin-profile-status {
+        margin-top: var(--spacing-md);
+    }
+
+    .profile-status-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-md);
+    }
+
+    .status-item {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        padding: var(--spacing-md);
+        border-radius: var(--border-radius);
+        background: var(--bg-tertiary);
+    }
+
+    .status-item.status-complete .status-icon {
+        color: var(--success);
+    }
+
+    .status-item.status-incomplete .status-icon {
+        color: var(--text-muted);
+    }
+
+    .status-label {
+        font-size: var(--font-size-sm);
+        color: var(--text-secondary);
+    }
+
+    .status-detail {
+        font-size: var(--font-size-sm);
+        color: var(--text-muted);
+        margin-left: auto;
+    }
+
+    @media (max-width: 768px) {
+        .admin-dashboard-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-stats-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .profile-status-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-page-header {
+            flex-direction: column;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .admin-stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}

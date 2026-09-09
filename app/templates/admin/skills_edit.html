@@ -1,0 +1,133 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Edit Skill · Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-skill-form">
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Edit Skill</h1>
+            <p class="admin-page-subtitle">Update skill: {{ skill.name }}</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.skills') }}" class="btn btn-secondary btn-small">
+                ← Back to Skills
+            </a>
+        </div>
+    </div>
+
+    <div class="admin-card" style="max-width: 600px;">
+        <div class="admin-card-body">
+            <form method="POST" action="{{ url_for('admin.edit_skill', skill_id=skill.id) }}" class="admin-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+
+                <div class="form-group">
+                    <label for="name" class="form-label">Skill Name <span class="required">*</span></label>
+                    <input type="text" id="name" name="name" class="form-input" value="{{ skill.name }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category" class="form-label">Category <span class="required">*</span></label>
+                    <input type="text" id="category" name="category" class="form-input"
+                           list="categorySuggestions" value="{{ skill.category }}" required>
+                    <datalist id="categorySuggestions">
+                        <option value="Backend">
+                        <option value="Frontend">
+                        <option value="Database">
+                        <option value="DevOps">
+                        <option value="Cloud">
+                        <option value="AI/ML">
+                        <option value="Other">
+                    </datalist>
+                </div>
+
+                <div class="form-group">
+                    <label for="proficiency_percentage" class="form-label">Proficiency (%)</label>
+                    <input type="number" id="proficiency_percentage" name="proficiency_percentage" class="form-input"
+                           min="0" max="100" value="{{ skill.proficiency_percentage or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="years_experience" class="form-label">Years Experience</label>
+                    <input type="number" id="years_experience" name="years_experience" class="form-input"
+                           min="0" value="{{ skill.years_experience or '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="icon_class" class="form-label">Icon Class</label>
+                    <input type="text" id="icon_class" name="icon_class" class="form-input"
+                           value="{{ skill.icon_class or '' }}" placeholder="e.g., fab fa-python">
+                </div>
+
+                <div class="form-group">
+                    <label for="display_order" class="form-label">Display Order</label>
+                    <input type="number" id="display_order" name="display_order" class="form-input"
+                           value="{{ skill.display_order or 0 }}" min="0">
+                </div>
+
+                <div class="form-group checkbox">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="is_featured" name="is_featured" value="true"
+                               {% if skill.is_featured %}checked{% endif %}>
+                        <span>Featured Skill</span>
+                    </label>
+                </div>
+
+                <div class="admin-form-actions">
+                    <a href="{{ url_for('admin.skills') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        Update Skill
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-skill-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        cursor: pointer;
+        color: var(--text-secondary);
+        font-size: var(--font-size-sm);
+    }
+
+    .admin-form-actions {
+        display: flex;
+        gap: var(--spacing-md);
+        padding-top: var(--spacing-lg);
+        border-top: 1px solid var(--border-color);
+        margin-top: var(--spacing-md);
+    }
+
+    .required {
+        color: var(--danger);
+    }
+
+    @media (max-width: 768px) {
+        .admin-form-actions {
+            flex-direction: column;
+        }
+
+        .admin-form-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,284 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Share Your Experience · {{ site_name if site_name else 'Portfolio' }}{% endblock %}
+{% block description %}Submit a testimonial about working together.{% endblock %}
+
+{% block extra_css %}
+<style>
+    .submit-wrap {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: var(--spacing-xl) 0;
+    }
+
+    .submit-header {
+        text-align: center;
+        margin-bottom: var(--spacing-xl);
+    }
+
+    .submit-header-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--ui-primary, #0f766e);
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .submit-header-title {
+        font-size: var(--font-size-2xl, 1.75rem);
+        font-weight: 700;
+        color: var(--ui-text);
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .submit-header-description {
+        color: var(--ui-text-2);
+    }
+
+    .submit-form {
+        background: var(--ui-surface, #ffffff);
+        border: 1px solid var(--ui-border, #dbe3ec);
+        border-radius: var(--ui-radius, 8px);
+        padding: var(--spacing-xl);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-md);
+    }
+
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .submit-form {
+            padding: var(--spacing-lg);
+        }
+    }
+
+    .form-group {
+        margin-bottom: var(--spacing-md);
+    }
+
+    .form-label {
+        display: block;
+        font-size: var(--font-size-sm);
+        font-weight: 500;
+        color: var(--ui-text);
+        margin-bottom: 0.35rem;
+    }
+
+    .form-label .optional {
+        color: var(--ui-muted);
+        font-weight: 400;
+        font-size: var(--font-size-xs);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.65rem 0.85rem;
+        border: 1px solid var(--ui-border, #dbe3ec);
+        border-radius: var(--ui-radius, 8px);
+        font-size: var(--font-size-sm);
+        color: var(--ui-text);
+        background: #ffffff;
+        transition: border-color var(--transition-fast);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--ui-primary, #0f766e);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+        min-height: 130px;
+    }
+
+    .form-error {
+        color: #dc2626;
+        font-size: var(--font-size-xs);
+        margin-top: 0.25rem;
+    }
+
+    .form-hint {
+        color: var(--ui-muted);
+        font-size: var(--font-size-xs);
+        margin-top: 0.25rem;
+    }
+
+    /* Star rating input — accessible radio group styled as stars */
+    .rating-input {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 0.15rem;
+    }
+
+    .rating-input input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+    }
+
+    .rating-input label {
+        font-size: 1.75rem;
+        line-height: 1;
+        color: var(--ui-border, #dbe3ec);
+        cursor: pointer;
+        transition: color var(--transition-fast);
+    }
+
+    .rating-input input:checked~label,
+    .rating-input label:hover,
+    .rating-input label:hover~label {
+        color: #f59e0b;
+    }
+
+    .rating-input input:focus-visible+label {
+        outline: 2px solid var(--ui-primary, #0f766e);
+        outline-offset: 2px;
+        border-radius: 2px;
+    }
+
+    .form-alert {
+        padding: var(--spacing-md);
+        border-radius: var(--ui-radius, 8px);
+        font-size: var(--font-size-sm);
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .form-alert-success {
+        background: rgba(34, 197, 94, 0.1);
+        color: #16a34a;
+        border: 1px solid rgba(34, 197, 94, 0.25);
+    }
+
+    .submit-success {
+        text-align: center;
+        padding: var(--spacing-xl) 0;
+    }
+
+    .submit-success-icon {
+        font-size: 2.5rem;
+        margin-bottom: var(--spacing-md);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="submit-wrap">
+        <div class="submit-header">
+            <div class="submit-header-label">
+                <span class="label-dot"></span>
+                Testimonials
+            </div>
+            <h1 class="submit-header-title">Share Your Experience</h1>
+            <p class="submit-header-description">
+                Worked together on a project? A few sentences goes a long way. Thank you.
+            </p>
+        </div>
+
+        {% if success %}
+        <div class="submit-success">
+            <div class="submit-success-icon">Submitted</div>
+            <h2 class="submit-header-title" style="font-size: var(--font-size-lg);">Thank you!</h2>
+            <p class="submit-header-description">
+                Your testimonial has been submitted and will appear on the site once reviewed.
+            </p>
+            <a href="{{ url_for('app.testimonials') }}" class="btn btn-secondary btn-large"
+                style="margin-top: var(--spacing-lg);">
+                Back to Testimonials
+            </a>
+        </div>
+        {% else %}
+        <form class="submit-form" method="POST" action="{{ url_for('app.submit_testimonial') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="client_name">Your name</label>
+                    <input type="text" id="client_name" name="client_name" class="form-control"
+                        value="{{ form_data.client_name if form_data else '' }}" required minlength="2">
+                    {% if errors and errors.client_name %}
+                    <p class="form-error">{{ errors.client_name }}</p>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="client_email">Email <span class="optional">(not
+                            published)</span></label>
+                    <input type="email" id="client_email" name="client_email" class="form-control"
+                        value="{{ form_data.client_email if form_data else '' }}">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="client_company">Company <span
+                            class="optional">(optional)</span></label>
+                    <input type="text" id="client_company" name="client_company" class="form-control"
+                        value="{{ form_data.client_company if form_data else '' }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="client_position">Role <span
+                            class="optional">(optional)</span></label>
+                    <input type="text" id="client_position" name="client_position" class="form-control"
+                        value="{{ form_data.client_position if form_data else '' }}">
+                </div>
+            </div>
+
+            <!-- Which project this testimonial relates to. The current
+                     submit_testimonial() route doesn't pass a `projects` list to this
+                     template, so this stays a plain optional text hint rather than a
+                     dropdown. To turn it into a real <select project_id>, add
+                     projects=ProjectService.get_published(db.session) to that route
+                     and swap the input below for a <select> bound to project.id. -->
+            <div class="form-group">
+                <label class="form-label" for="project_reference">Project <span class="optional">(optional, which
+                        project was this about?)</span></label>
+                <input type="text" id="project_reference" name="project_reference" class="form-control"
+                    value="{{ form_data.project_reference if form_data else '' }}"
+                    placeholder="e.g. Portfolio API redesign">
+                <p class="form-hint">This is a free-text note for context. It isn't linked to a specific project record
+                    yet.</p>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="content">Your testimonial</label>
+                <textarea id="content" name="content" class="form-control" required minlength="10"
+                    placeholder="What was it like working together?">{{ form_data.content if form_data else '' }}</textarea>
+                {% if errors and errors.content %}
+                <p class="form-error">{{ errors.content }}</p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" id="rating-label">Rating</label>
+                <div class="rating-input" role="radiogroup" aria-labelledby="rating-label">
+                    {% for i in [5, 4, 3, 2, 1] %}
+                    <input type="radio" id="rating-{{ i }}" name="rating" value="{{ i }}" {% if form_data and
+                        form_data.rating==i|string %}checked{% endif %} required>
+                    <label for="rating-{{ i }}" aria-label="{{ i }} star{{ 's' if i != 1 else '' }}">&#9733;</label>
+                    {% endfor %}
+                </div>
+                {% if errors and errors.rating %}
+                <p class="form-error">{{ errors.rating }}</p>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-large" style="width: 100%; justify-content: center;">
+                Submit Testimonial
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

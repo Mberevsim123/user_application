@@ -1,0 +1,559 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Skills · Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-skills">
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Skills</h1>
+            <p class="admin-page-subtitle">Manage your technical skills and expertise</p>
+        </div>
+        <div>
+            <button class="btn btn-primary btn-small" onclick="openSkillModal()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Add Skill
+            </button>
+        </div>
+    </div>
+
+    <!-- Skills Stats -->
+    {% if stats %}
+        <div class="admin-stats-grid small">
+            <div class="stat-card compact">
+                <span class="stat-number">{{ stats.total|default(0) }}</span>
+                <span class="stat-label">Total Skills</span>
+            </div>
+            <div class="stat-card compact">
+                <span class="stat-number">{{ stats.categories|length|default(0) }}</span>
+                <span class="stat-label">Categories</span>
+            </div>
+            <div class="stat-card compact">
+                <span class="stat-number">{{ stats.average|round(0)|default(0) }}%</span>
+                <span class="stat-label">Avg Proficiency</span>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Skills Grid -->
+    <div class="admin-skills-grid">
+        {% if categories %}
+            {% for category in categories %}
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3 class="admin-card-title">{{ category }}</h3>
+                        <span class="admin-card-badge">{{ skills|selectattr('category', 'equalto', category)|list|length }}</span>
+                    </div>
+                    <div class="admin-card-body">
+                        {% for skill in skills if skill.category == category %}
+                            <div class="admin-skill-item"
+                                 data-skill-id="{{ skill.id }}"
+                                 data-skill-name="{{ skill.name }}"
+                                 data-skill-category="{{ skill.category }}"
+                                 data-skill-proficiency="{{ skill.proficiency_percentage if skill.proficiency_percentage is not none else '' }}"
+                                 data-skill-years="{{ skill.years_experience if skill.years_experience is not none else '' }}"
+                                 data-skill-icon="{{ skill.icon_class or '' }}"
+                                 data-skill-order="{{ skill.display_order if skill.display_order is not none else 0 }}"
+                                 data-skill-featured="{{ 'true' if skill.is_featured else 'false' }}">
+                                <div class="skill-item-info">
+                                    <div class="skill-item-header">
+                                        <span class="skill-item-name">
+                                            {% if skill.icon_class %}
+                                                <i class="{{ skill.icon_class }}"></i>
+                                            {% endif %}
+                                            {{ skill.name }}
+                                        </span>
+                                        <div class="skill-item-badges">
+                                            {% if skill.is_featured %}
+                                                <span class="badge badge-featured">★ Featured</span>
+                                            {% endif %}
+                                            {% if skill.proficiency_percentage %}
+                                                <span class="badge badge-proficiency">{{ skill.proficiency_percentage }}%</span>
+                                            {% endif %}
+                                            {% if skill.years_experience %}
+                                                <span class="badge badge-years">{{ skill.years_experience }} yrs</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% if skill.proficiency_percentage %}
+                                        <div class="skill-progress-bar">
+                                            <div class="skill-progress-fill" style="width: {{ skill.proficiency_percentage }}%;"></div>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="skill-item-actions">
+                                    <button class="btn-icon" onclick="editSkill({{ skill.id }})" title="Edit">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                        </svg>
+                                    </button>
+                                    <button class="btn-icon danger" onclick="deleteSkill({{ skill.id }})" title="Delete">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="3 6 5 6 21 6"/>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        {% else %}
+                            <p class="admin-empty-state">No skills in this category yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="admin-empty-state full">
+                <p>No skills added yet. <button class="btn-link" onclick="openSkillModal()">Add your first skill →</button></p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Skill Modal -->
+<div id="skillModal" class="admin-modal" style="display: none;">
+    <div class="admin-modal-overlay" onclick="closeSkillModal()"></div>
+    <div class="admin-modal-content">
+        <div class="admin-modal-header">
+            <h3 id="skillModalTitle">Add Skill</h3>
+            <button class="admin-modal-close" onclick="closeSkillModal()">✕</button>
+        </div>
+        <form id="skillForm" method="POST" class="admin-modal-body">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+            <input type="hidden" id="skill_id" name="skill_id" value="">
+
+            <div class="form-group">
+                <label for="skill_name" class="form-label">Skill Name <span class="required">*</span></label>
+                <input type="text" id="skill_name" name="name" class="form-input" required>
+            </div>
+
+            <div class="form-group">
+                <label for="skill_category" class="form-label">Category <span class="required">*</span></label>
+                <input type="text" id="skill_category" name="category" class="form-input"
+                       list="categorySuggestions" required>
+                <datalist id="categorySuggestions">
+                    <option value="Backend">
+                    <option value="Frontend">
+                    <option value="Database">
+                    <option value="DevOps">
+                    <option value="Cloud">
+                    <option value="AI/ML">
+                    <option value="Other">
+                </datalist>
+            </div>
+
+            <div class="form-group">
+                <label for="skill_proficiency" class="form-label">Proficiency (%)</label>
+                <input type="number" id="skill_proficiency" name="proficiency_percentage" class="form-input"
+                       min="0" max="100" placeholder="e.g., 85">
+            </div>
+
+            <div class="form-group">
+                <label for="skill_years" class="form-label">Years Experience</label>
+                <input type="number" id="skill_years" name="years_experience" class="form-input"
+                       min="0" placeholder="e.g., 5">
+            </div>
+
+            <div class="form-group">
+                <label for="skill_icon" class="form-label">Icon Class</label>
+                <input type="text" id="skill_icon" name="icon_class" class="form-input"
+                       placeholder="e.g., fab fa-python">
+            </div>
+
+            <div class="form-group">
+                <label for="skill_order" class="form-label">Display Order</label>
+                <input type="number" id="skill_order" name="display_order" class="form-input"
+                       value="0" min="0">
+            </div>
+
+            <div class="form-group checkbox">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="skill_featured" name="is_featured" value="true">
+                    <span>Featured Skill</span>
+                </label>
+            </div>
+
+            <div class="admin-modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeSkillModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="skillSubmitBtn">Add Skill</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let editingSkillId = null;
+    const csrfToken = "{{ csrf_token() if csrf_token else '' }}";
+
+    function openSkillModal(skillId = null) {
+        const modal = document.getElementById('skillModal');
+        const form = document.getElementById('skillForm');
+        const title = document.getElementById('skillModalTitle');
+        const submitBtn = document.getElementById('skillSubmitBtn');
+
+        if (skillId) {
+            editingSkillId = skillId;
+            title.textContent = 'Edit Skill';
+            submitBtn.textContent = 'Update Skill';
+            form.action = `/admin/skills/${skillId}/edit`;
+
+            const item = document.querySelector(`.admin-skill-item[data-skill-id="${skillId}"]`);
+            if (item) {
+                document.getElementById('skill_name').value = item.dataset.skillName || '';
+                document.getElementById('skill_category').value = item.dataset.skillCategory || '';
+                document.getElementById('skill_proficiency').value = item.dataset.skillProficiency || '';
+                document.getElementById('skill_years').value = item.dataset.skillYears || '';
+                document.getElementById('skill_icon').value = item.dataset.skillIcon || '';
+                document.getElementById('skill_order').value = item.dataset.skillOrder || 0;
+                document.getElementById('skill_featured').checked = item.dataset.skillFeatured === 'true';
+            }
+        } else {
+            editingSkillId = null;
+            title.textContent = 'Add Skill';
+            submitBtn.textContent = 'Add Skill';
+            form.action = '/admin/skills/create';
+            form.reset();
+            document.getElementById('skill_order').value = 0;
+            document.getElementById('skill_featured').checked = false;
+        }
+
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeSkillModal() {
+        document.getElementById('skillModal').style.display = 'none';
+        document.body.style.overflow = '';
+    }
+
+    function editSkill(id) {
+        openSkillModal(id);
+    }
+
+    function deleteSkill(id) {
+        if (confirm('Are you sure you want to delete this skill?')) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/admin/skills/${id}/delete`;
+            if (csrfToken) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'csrf_token';
+                input.value = csrfToken;
+                form.appendChild(input);
+            }
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeSkillModal();
+    });
+
+    document.querySelector('.admin-modal-overlay').addEventListener('click', closeSkillModal);
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-skills {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+
+    .admin-stats-grid.small {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: var(--spacing-md);
+    }
+
+    .stat-card.compact {
+        padding: var(--spacing-md);
+        text-align: center;
+    }
+
+    .stat-card.compact .stat-number {
+        font-size: var(--font-size-xl);
+    }
+
+    .stat-card.compact .stat-label {
+        font-size: var(--font-size-sm);
+        color: var(--text-secondary);
+    }
+
+    .admin-skills-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: var(--spacing-lg);
+    }
+
+    .admin-card-badge {
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+        color: var(--text-muted);
+        padding: 0.125rem 0.5rem;
+        background: var(--bg-tertiary);
+        border-radius: var(--border-radius);
+    }
+
+    .admin-skill-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--spacing-sm) 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .admin-skill-item:last-child {
+        border-bottom: none;
+    }
+
+    .skill-item-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .skill-item-header {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        flex-wrap: wrap;
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .skill-item-name {
+        font-size: var(--font-size-sm);
+        font-weight: 500;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+    }
+
+    .skill-item-badges {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+        flex-wrap: wrap;
+    }
+
+    .badge {
+        font-size: var(--font-size-xs);
+        padding: 0.0625rem 0.375rem;
+        border-radius: var(--border-radius);
+        font-weight: 500;
+    }
+
+    .badge-featured {
+        background: rgba(255, 215, 0, 0.15);
+        color: #ffd700;
+    }
+
+    .badge-proficiency {
+        background: rgba(79, 140, 255, 0.15);
+        color: var(--accent-color);
+    }
+
+    .badge-years {
+        background: rgba(52, 199, 89, 0.15);
+        color: var(--success);
+    }
+
+    .skill-progress-bar {
+        width: 100%;
+        height: 3px;
+        background: var(--bg-tertiary);
+        border-radius: 2px;
+        overflow: hidden;
+    }
+
+    .skill-progress-fill {
+        height: 100%;
+        background: var(--accent-color);
+        border-radius: 2px;
+        transition: width 0.5s ease;
+    }
+
+    .skill-item-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+        margin-left: var(--spacing-md);
+    }
+
+    .btn-icon {
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: var(--border-radius);
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all var(--transition-fast);
+    }
+
+    .btn-icon:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .btn-icon.danger:hover {
+        background: rgba(255, 59, 48, 0.15);
+        color: var(--danger);
+    }
+
+    .admin-empty-state.full {
+        grid-column: 1 / -1;
+        padding: var(--spacing-2xl);
+        text-align: center;
+    }
+
+    .btn-link {
+        background: none;
+        border: none;
+        color: var(--accent-color);
+        cursor: pointer;
+        font-size: inherit;
+        text-decoration: none;
+        padding: 0;
+    }
+
+    .btn-link:hover {
+        text-decoration: underline;
+    }
+
+    .admin-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .admin-modal-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(4px);
+    }
+
+    .admin-modal-content {
+        position: relative;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-lg);
+        max-width: 500px;
+        width: 90%;
+        max-height: 90vh;
+        overflow-y: auto;
+        z-index: 1;
+        animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .admin-modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: var(--spacing-lg);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .admin-modal-header h3 {
+        font-size: var(--font-size-xl);
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .admin-modal-close {
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: var(--border-radius);
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: var(--font-size-xl);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all var(--transition-fast);
+    }
+
+    .admin-modal-close:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .admin-modal-body {
+        padding: var(--spacing-lg);
+    }
+
+    .form-group.checkbox {
+        margin-top: var(--spacing-sm);
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        cursor: pointer;
+        color: var(--text-secondary);
+        font-size: var(--font-size-sm);
+    }
+
+    .admin-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--spacing-md);
+        margin-top: var(--spacing-lg);
+        padding-top: var(--spacing-lg);
+        border-top: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 768px) {
+        .admin-skills-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-modal-content {
+            max-width: 95%;
+        }
+
+        .admin-modal-actions {
+            flex-direction: column;
+        }
+
+        .admin-modal-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}

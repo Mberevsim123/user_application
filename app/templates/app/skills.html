@@ -1,0 +1,73 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Skills · {{ profile.full_name if profile else site_name if site_name else 'Portfolio' }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Skills</h1>
+        <p class="page-subtitle">Engineering expertise and technical competencies.</p>
+    </div>
+</section>
+
+<section class="skills-section">
+    <div class="container">
+        {% if stats and stats.total > 0 %}
+            <div class="skills-stats">
+                <div class="stat-card">
+                    <span class="stat-number">{{ stats.total }}</span>
+                    <span class="stat-label">Total Skills</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">{{ stats.categories|length }}</span>
+                    <span class="stat-label">Categories</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">{{ stats.average|round(0)|int }}%</span>
+                    <span class="stat-label">Average Proficiency</span>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="skills-grid">
+            {% if categories %}
+                {% for category in categories %}
+                    <div class="skill-category">
+                        <h2 class="skill-category-title">{{ category }}</h2>
+                        <div class="skill-list">
+                            {% for skill in skills %}
+                                {% if skill.category == category %}
+                                    <div class="skill-item">
+                                        <div class="skill-info">
+                                            <span class="skill-name">
+                                                {% if skill.icon_class %}
+                                                    <i class="{{ skill.icon_class }}"></i>
+                                                {% endif %}
+                                                {{ skill.name }}
+                                            </span>
+                                            {% if skill.years_experience %}
+                                                <span class="skill-years">{{ skill.years_experience }} years</span>
+                                            {% endif %}
+                                        </div>
+                                        {% if skill.proficiency_percentage %}
+                                            <div class="skill-bar">
+                                                <div class="skill-bar-fill" style="width: {{ skill.proficiency_percentage }}%;">
+                                                    <span class="skill-percentage">{{ skill.proficiency_percentage }}%</span>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <p>No skills added yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

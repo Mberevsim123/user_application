@@ -1,0 +1,152 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Projects · {{ profile.full_name if profile else site_name if site_name else 'Portfolio' }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Projects</h1>
+        <p class="page-subtitle">A selection of engineering work and case studies.</p>
+    </div>
+</section>
+
+<section class="projects-section">
+    <div class="container">
+        <!-- Filters -->
+        <div class="projects-filters">
+            <div class="filter-group">
+                <span class="filter-label">Skills:</span>
+                <div class="filter-tags">
+                    <button class="filter-tag active" data-filter="all">All</button>
+                    {% for skill in skills %}
+                        <button class="filter-tag" data-filter="{{ skill.name }}">{{ skill.name }}</button>
+                    {% endfor %}
+                </div>
+            </div>
+            {% if tags %}
+                <div class="filter-group">
+                    <span class="filter-label">Tags:</span>
+                    <div class="filter-tags">
+                        {% for tag in tags %}
+                            <button class="filter-tag" data-filter="{{ tag.name }}">{{ tag.name }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Projects Grid -->
+        <div class="projects-grid" id="projectsGrid">
+            {% for project in projects %}
+                <article class="project-card"
+                         data-skills="{{ project.tech_stack|join(',') }}"
+                         data-tags="{% for tag in project.tags %}{{ tag.name }}{% if not loop.last %},{% endif %}{% endfor %}">
+                    <div class="project-card-image">
+                        {% if project.featured_image_url %}
+                            <img src="{{ project.featured_image_url }}" alt="{{ project.title }}" loading="lazy">
+                        {% else %}
+                            <div class="project-image-placeholder">Case Study</div>
+                        {% endif %}
+                        {% if project.is_featured %}
+                            <span class="project-badge">Featured</span>
+                        {% endif %}
+                    </div>
+                    <div class="project-card-content">
+                        <div class="project-card-meta">
+                            <span class="project-category">{{ project.status }}</span>
+                            {% if project.completion_date %}
+                                <span class="project-date">{{ project.completion_date.strftime('%Y') }}</span>
+                            {% endif %}
+                        </div>
+                        <h3 class="project-card-title">
+                            <a href="{{ url_for('app.project_detail', slug=project.slug) }}">{{ project.title }}</a>
+                        </h3>
+                        <p class="project-card-description">{{ project.summary }}</p>
+                        <div class="project-card-tags">
+                            {% for skill in project.skills %}
+                                {% if loop.index <= 4 %}
+                                    <span class="project-tag">{{ skill.name }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% if project.tags.count() %}
+                            <div class="project-card-tags project-card-labels">
+                                {% for tag in project.tags %}
+                                    {% if loop.index <= 4 %}
+                                        <span class="project-tag project-label" {% if tag.color %}style="--tag-color: {{ tag.color }}"{% endif %}>{{ tag.name }}</span>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <a href="{{ url_for('app.project_detail', slug=project.slug) }}" class="project-link">
+                            View Case Study →
+                        </a>
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty-state">
+                    <p>No projects published yet. Check back soon!</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if total > per_page %}
+            <nav class="pagination" aria-label="Project pagination">
+                {% if page > 1 %}
+                    <a href="{{ url_for('app.projects', page=page-1) }}" class="pagination-link">Previous</a>
+                {% endif %}
+
+                <span class="pagination-info">Page {{ page }} of {{ ((total / per_page)|round(0, 'ceil'))|int }}</span>
+
+                {% if page < ((total / per_page)|round(0, 'ceil'))|int %}
+                    <a href="{{ url_for('app.projects', page=page+1) }}" class="pagination-link">Next</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .project-card-labels {
+        margin-top: 0.5rem;
+    }
+
+    .project-label {
+        border-color: color-mix(in srgb, var(--tag-color, var(--ui-primary)) 34%, var(--ui-border));
+        color: var(--tag-color, var(--ui-primary));
+        background: color-mix(in srgb, var(--tag-color, var(--ui-primary)) 10%, #ffffff);
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filter functionality
+    document.querySelectorAll('.filter-tag').forEach(tag => {
+        tag.addEventListener('click', function() {
+            document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+
+            const filter = this.dataset.filter;
+            const cards = document.querySelectorAll('.project-card');
+
+            cards.forEach(card => {
+                if (filter === 'all') {
+                    card.style.display = '';
+                } else {
+                    const skills = card.dataset.skills || '';
+                    const tags = card.dataset.tags || '';
+                    if (skills.includes(filter) || tags.includes(filter)) {
+                        card.style.display = '';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

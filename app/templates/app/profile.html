@@ -1,0 +1,436 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Profile · {{ profile.full_name if profile else site_name if site_name else 'Portfolio' }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Profile</h1>
+        <p class="page-subtitle">Professional overview and contact information.</p>
+    </div>
+</section>
+
+<section class="profile-section">
+    <div class="container">
+        <div class="profile-grid">
+            <!-- Profile Card -->
+            <div class="profile-card">
+                <div class="profile-avatar">
+                    {% if profile and profile.avatar_url %}
+                        <img src="{{ profile.avatar_url }}" alt="{{ profile.full_name }}" class="profile-avatar-image">
+                    {% else %}
+                        <div class="profile-avatar-placeholder">
+                            <span class="profile-avatar-initials">
+                                {{ (profile.full_name[0] if profile else 'P')[0] if profile else 'P' }}
+                            </span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <h2 class="profile-name">{{ profile.full_name if profile else 'Your Name' }}</h2>
+                <p class="profile-headline">{{ profile.headline if profile else 'Software Engineer' }}</p>
+
+                <div class="profile-contact">
+                    {% if profile and profile.email %}
+                        <div class="profile-contact-item">
+                            <span class="contact-icon" aria-hidden="true">Email</span>
+                            <a href="mailto:{{ profile.email }}" class="contact-value">{{ profile.email }}</a>
+                        </div>
+                    {% endif %}
+                    {% if profile and profile.phone %}
+                        <div class="profile-contact-item">
+                            <span class="contact-icon" aria-hidden="true">Call</span>
+                            <a href="tel:{{ profile.phone }}" class="contact-value">{{ profile.phone }}</a>
+                        </div>
+                    {% endif %}
+                    {% if profile and profile.location %}
+                        <div class="profile-contact-item">
+                            <span class="contact-icon" aria-hidden="true">Place</span>
+                            <span class="contact-value">{{ profile.location }}</span>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="profile-social">
+                    <h4 class="profile-social-title">Connect</h4>
+                    <div class="profile-social-links">
+                        {% if profile %}
+                            {% if profile.github_url %}
+                                <a href="{{ profile.github_url }}" target="_blank" rel="noopener" class="social-link" aria-label="GitHub">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.03-2.682-.103-.253-.447-1.27.098-2.646 0 0 .84-.269 2.75 1.025.8-.223 1.65-.334 2.5-.334.85 0 1.7.111 2.5.334 1.91-1.294 2.75-1.025 2.75-1.025.545 1.376.201 2.393.099 2.646.64.698 1.03 1.591 1.03 2.682 0 3.841-2.337 4.687-4.565 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
+                                    </svg>
+                                </a>
+                            {% endif %}
+                            {% if profile.linkedin_url %}
+                                <a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener" class="social-link" aria-label="LinkedIn">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
+                                        <rect x="2" y="9" width="4" height="12"/>
+                                        <circle cx="4" cy="4" r="2"/>
+                                    </svg>
+                                </a>
+                            {% endif %}
+                            {% if profile.twitter_url %}
+                                <a href="{{ profile.twitter_url }}" target="_blank" rel="noopener" class="social-link" aria-label="Twitter">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>
+                                    </svg>
+                                </a>
+                            {% endif %}
+                            {% if profile.facebook_url %}
+                                <a href="{{ profile.facebook_url }}" target="_blank" rel="noopener" class="social-link" aria-label="Facebook">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+                                    </svg>
+                                </a>
+                            {% endif %}
+                            {% if profile.website_url %}
+                                <a href="{{ profile.website_url }}" target="_blank" rel="noopener" class="social-link" aria-label="Website">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <line x1="2" y1="12" x2="22" y2="12"/>
+                                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                                    </svg>
+                                </a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Details -->
+            <div class="profile-details">
+                <!-- Bio -->
+                <div class="profile-detail-section">
+                    <h3 class="profile-detail-title">About</h3>
+                    <p class="profile-detail-text">{{ profile.bio if profile else 'No bio available.' }}</p>
+                </div>
+
+                <!-- Skills Summary -->
+                {% if skills %}
+                    <div class="profile-detail-section">
+                        <h3 class="profile-detail-title">Skills</h3>
+                        <div class="profile-skill-tags">
+                            {% for skill in skills[:20] %}
+                                <span class="profile-skill-tag">{{ skill.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Experience Summary -->
+                {% if experiences %}
+                    <div class="profile-detail-section">
+                        <h3 class="profile-detail-title">Experience</h3>
+                        <div class="profile-experience-list">
+                            {% for exp in experiences[:5] %}
+                                <div class="profile-experience-item">
+                                    <div class="profile-experience-header">
+                                        <span class="profile-experience-role">{{ exp.role }}</span>
+                                        <span class="profile-experience-company">{{ exp.company }}</span>
+                                    </div>
+                                    <span class="profile-experience-date">{{ exp.date_range_display }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Education Summary -->
+                {% if education %}
+                    <div class="profile-detail-section">
+                        <h3 class="profile-detail-title">Education</h3>
+                        <div class="profile-education-list">
+                            {% for edu in education[:5] %}
+                                <div class="profile-education-item">
+                                    <span class="profile-education-degree">{{ edu.degree }}</span>
+                                    <span class="profile-education-institution">{{ edu.institution }}</span>
+                                    <span class="profile-education-date">{{ edu.date_range_display }}</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-section {
+        padding: var(--spacing-xl) 0 var(--spacing-3xl);
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: var(--spacing-xl);
+    }
+
+    .profile-card {
+        background: var(--ui-surface);
+        border: 1px solid var(--ui-border);
+        border-radius: var(--border-radius-lg);
+        padding: var(--spacing-xl);
+        text-align: center;
+        position: sticky;
+        top: calc(var(--nav-height) + var(--spacing-lg));
+    }
+
+    .profile-avatar {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        overflow: hidden;
+        margin: 0 auto var(--spacing-lg);
+        border: 2px solid var(--ui-border);
+        background: var(--ui-surface-2);
+    }
+
+    .profile-avatar-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile-avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--ui-surface-2);
+    }
+
+    .profile-avatar-initials {
+        font-size: var(--font-size-4xl);
+        font-weight: 600;
+        color: var(--ui-text-2);
+    }
+
+    .profile-name {
+        font-size: var(--font-size-2xl);
+        font-weight: 700;
+        color: var(--ui-text);
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .profile-headline {
+        font-size: var(--font-size-base);
+        color: var(--ui-text-2);
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .profile-contact {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-sm);
+        padding: var(--spacing-md) 0;
+        border-top: 1px solid var(--ui-border);
+        border-bottom: 1px solid var(--ui-border);
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .profile-contact-item {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        font-size: var(--font-size-sm);
+    }
+
+    .contact-icon {
+        font-size: var(--font-size-base);
+        flex-shrink: 0;
+    }
+
+    .contact-value {
+        color: var(--ui-text-2);
+        text-decoration: none;
+        word-break: break-all;
+    }
+
+    .contact-value:hover {
+        color: var(--ui-primary);
+    }
+
+    .profile-social-title {
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        color: var(--ui-text-2);
+        margin-bottom: var(--spacing-md);
+    }
+
+    .profile-social-links {
+        display: flex;
+        justify-content: center;
+        gap: var(--spacing-sm);
+    }
+
+    .social-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 1px solid var(--ui-border);
+        border-radius: var(--ui-radius);
+        color: var(--ui-text-2);
+        transition: all var(--transition-base);
+    }
+
+    .social-link:hover {
+        color: var(--ui-text);
+        border-color: var(--border-hover);
+        background: var(--ui-surface-3);
+        transform: translateY(-2px);
+    }
+
+    .profile-details {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+
+    .profile-detail-section {
+        background: var(--ui-surface);
+        border: 1px solid var(--ui-border);
+        border-radius: var(--border-radius-lg);
+        padding: var(--spacing-xl);
+    }
+
+    .profile-detail-title {
+        font-size: var(--font-size-lg);
+        font-weight: 600;
+        color: var(--ui-text);
+        margin-bottom: var(--spacing-md);
+        letter-spacing: 0;
+    }
+
+    .profile-detail-text {
+        color: var(--ui-text-2);
+        line-height: var(--line-height-loose);
+        font-size: var(--font-size-base);
+    }
+
+    .profile-skill-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-sm);
+    }
+
+    .profile-skill-tag {
+        font-size: var(--font-size-sm);
+        font-weight: 500;
+        padding: 0.25rem 0.75rem;
+        background: var(--ui-surface-2);
+        border: 1px solid var(--ui-border);
+        border-radius: var(--ui-radius);
+        color: var(--ui-text-2);
+        transition: all var(--transition-fast);
+    }
+
+    .profile-skill-tag:hover {
+        border-color: var(--border-hover);
+        color: var(--ui-text);
+    }
+
+    .profile-experience-list,
+    .profile-education-list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-md);
+    }
+
+    .profile-experience-item,
+    .profile-education-item {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--spacing-sm) var(--spacing-md);
+        padding: var(--spacing-sm) 0;
+        border-bottom: 1px solid var(--ui-border);
+    }
+
+    .profile-experience-item:last-child,
+    .profile-education-item:last-child {
+        border-bottom: none;
+    }
+
+    .profile-experience-role {
+        font-weight: 600;
+        color: var(--ui-text);
+        font-size: var(--font-size-sm);
+    }
+
+    .profile-experience-company {
+        color: var(--ui-text-2);
+        font-size: var(--font-size-sm);
+    }
+
+    .profile-experience-date,
+    .profile-education-date {
+        font-size: var(--font-size-xs);
+        color: var(--ui-muted);
+        margin-left: auto;
+    }
+
+    .profile-education-degree {
+        font-weight: 600;
+        color: var(--ui-text);
+        font-size: var(--font-size-sm);
+    }
+
+    .profile-education-institution {
+        color: var(--ui-text-2);
+        font-size: var(--font-size-sm);
+    }
+
+    @media (max-width: 1024px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-card {
+            position: static;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+        }
+
+        .profile-contact-item {
+            font-size: var(--font-size-xs);
+        }
+
+        .profile-experience-item,
+        .profile-education-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--spacing-xs);
+        }
+
+        .profile-experience-date,
+        .profile-education-date {
+            margin-left: 0;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .profile-detail-section {
+            padding: var(--spacing-lg);
+        }
+
+        .profile-card {
+            padding: var(--spacing-lg);
+        }
+    }
+</style>
+{% endblock %}

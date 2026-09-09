@@ -1,0 +1,124 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Settings · Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-settings">
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Settings</h1>
+            <p class="admin-page-subtitle">Manage your portfolio configuration</p>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('admin.settings') }}" class="admin-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+
+        {% if settings %}
+            {% for category, category_settings in settings.items() %}
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3 class="admin-card-title">{{ category|title }}</h3>
+                    </div>
+                    <div class="admin-card-body">
+                        {% for key, value in category_settings.items() %}
+                            <div class="form-group">
+                                <label for="{{ key }}" class="form-label">
+                                    {{ key|replace('_', ' ')|title }}
+                                </label>
+
+                                {% if key in ['seo_keywords'] %}
+                                    <input type="text" id="{{ key }}" name="{{ key }}" class="form-input"
+                                           value="{{ value|join(', ') if value is iterable and value is not string else value }}">
+                                    <p class="form-hint">Comma-separated values</p>
+                                {% elif key in ['site_description', 'seo_description'] %}
+                                    <textarea id="{{ key }}" name="{{ key }}" class="form-input" rows="3">{{ value }}</textarea>
+                                {% elif key in ['site_name', 'seo_title'] %}
+                                    <input type="text" id="{{ key }}" name="{{ key }}" class="form-input" value="{{ value }}">
+                                {% else %}
+                                    <input type="text" id="{{ key }}" name="{{ key }}" class="form-input" value="{{ value }}">
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="admin-card">
+                <div class="admin-card-body">
+                    <p class="admin-empty-state">No settings configured yet.</p>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="admin-form-actions">
+            <button type="submit" class="btn btn-primary btn-large">
+                Save Settings
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                    <polyline points="17 21 17 13 7 13 7 21"/>
+                    <polyline points="7 3 7 8 15 8"/>
+                </svg>
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="resetSettings()">
+                Reset to Defaults
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function resetSettings() {
+        if (confirm('Are you sure you want to reset all settings to default values?')) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ url_for("admin.reset_settings") }}';
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-settings {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+
+    .admin-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+
+    .form-hint {
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
+        margin-top: var(--spacing-xs);
+    }
+
+    .admin-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--spacing-md);
+        padding-top: var(--spacing-lg);
+        border-top: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 768px) {
+        .admin-form-actions {
+            flex-direction: column;
+        }
+
+        .admin-form-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}

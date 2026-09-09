@@ -1,0 +1,76 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Certifications · {{ profile.full_name if profile else site_name if site_name else 'Portfolio' }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Certifications</h1>
+        <p class="page-subtitle">Professional development and verified credentials.</p>
+    </div>
+</section>
+
+<section class="certifications-section">
+    <div class="container">
+        {% if stats and stats.total > 0 %}
+            <div class="certification-stats">
+                <div class="stat-card">
+                    <span class="stat-number">{{ stats.total }}</span>
+                    <span class="stat-label">Total Certifications</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">{{ stats.verified }}</span>
+                    <span class="stat-label">Verified</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number">{{ stats.active }}</span>
+                    <span class="stat-label">Active</span>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="certifications-grid">
+            {% for cert in certifications %}
+                <article class="certification-card">
+                    <div class="certification-header">
+                        {% if cert.logo_url %}
+                            <img src="{{ cert.logo_url }}" alt="{{ cert.issuer }}" class="certification-logo">
+                        {% endif %}
+                        <div class="certification-meta">
+                            <span class="certification-issuer">{{ cert.issuer }}</span>
+                            <span class="certification-date">{{ cert.date_range_display }}</span>
+                        </div>
+                    </div>
+                    <h3 class="certification-name">{{ cert.name }}</h3>
+                    {% if cert.credential_id %}
+                        <p class="certification-credential">Credential ID: {{ cert.credential_id }}</p>
+                    {% endif %}
+                    {% if cert.description %}
+                        <p class="certification-description">{{ cert.description }}</p>
+                    {% endif %}
+                    <div class="certification-badges">
+                        {% if cert.is_verified %}
+                            <span class="badge badge-verified">Verified</span>
+                        {% endif %}
+                        {% if cert.is_lifetime %}
+                            <span class="badge badge-lifetime">Lifetime</span>
+                        {% endif %}
+                        {% if cert.is_expired %}
+                            <span class="badge badge-expired">Expired</span>
+                        {% endif %}
+                    </div>
+                    {% if cert.credential_url %}
+                        <a href="{{ cert.credential_url }}" target="_blank" rel="noopener" class="btn btn-secondary btn-small">
+                            Verify Credential →
+                        </a>
+                    {% endif %}
+                </article>
+            {% else %}
+                <div class="empty-state">
+                    <p>No certifications added yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

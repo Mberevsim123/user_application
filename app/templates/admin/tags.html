@@ -1,0 +1,130 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Tags · Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-tags">
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Tags</h1>
+            <p class="admin-page-subtitle">Manage shared tags for projects and blog posts.</p>
+        </div>
+    </div>
+
+    <div class="admin-tags-grid">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">Create Tag</h3>
+            </div>
+            <div class="admin-card-body">
+                <form method="POST" class="admin-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+
+                    <div class="form-group">
+                        <label for="name" class="form-label">Name <span class="required">*</span></label>
+                        <input type="text" id="name" name="name" class="form-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="slug" class="form-label">Slug</label>
+                        <input type="text" id="slug" name="slug" class="form-input" placeholder="auto-generated">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="color" class="form-label">Color</label>
+                        <input type="color" id="color" name="color" class="form-input color-input" value="#0f766e">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Create Tag</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3 class="admin-card-title">All Tags</h3>
+            </div>
+            <div class="admin-card-body">
+                {% if tags %}
+                    <div class="tags-list">
+                        {% for tag in tags %}
+                            <form method="POST" action="{{ url_for('admin.edit_tag', tag_id=tag.id) }}" class="tag-row">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+                                <input type="text" name="name" class="form-input" value="{{ tag.name }}" required aria-label="Tag name">
+                                <input type="text" name="slug" class="form-input" value="{{ tag.slug }}" aria-label="Tag slug">
+                                <input type="color" name="color" class="form-input color-input" value="{{ tag.color or '#0f766e' }}" aria-label="Tag color">
+                                <span class="tag-usage">{{ tag.usage }} uses</span>
+                                <button type="submit" class="btn btn-secondary btn-small">Save</button>
+                                <button type="submit"
+                                        formaction="{{ url_for('admin.delete_tag', tag_id=tag.id) }}"
+                                        class="btn btn-danger btn-small"
+                                        onclick="return confirm('Delete this tag?')">Delete</button>
+                            </form>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="admin-empty-state">
+                        <p>No tags yet. Create your first shared tag.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-tags {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+
+    .admin-tags-grid {
+        display: grid;
+        grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+        gap: var(--spacing-xl);
+        align-items: start;
+    }
+
+    .tags-list {
+        display: grid;
+        gap: var(--spacing-sm);
+    }
+
+    .tag-row {
+        display: grid;
+        grid-template-columns: minmax(130px, 1fr) minmax(130px, 1fr) 60px 74px auto auto;
+        gap: var(--spacing-sm);
+        align-items: center;
+        padding: var(--spacing-sm);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        background: var(--bg-tertiary);
+    }
+
+    .color-input {
+        min-height: 42px;
+        padding: 0.25rem;
+    }
+
+    .tag-usage {
+        color: var(--text-muted);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .required {
+        color: var(--danger);
+    }
+
+    @media (max-width: 980px) {
+        .admin-tags-grid,
+        .tag-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}

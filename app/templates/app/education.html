@@ -1,0 +1,294 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Education · {{ profile.full_name if profile else site_name if site_name else 'Portfolio' }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Education</h1>
+        <p class="page-subtitle">Academic background and professional development.</p>
+        {% if summary %}
+            <div class="education-summary">
+                <span class="summary-item">{{ summary.total }} degrees</span>
+                <span class="summary-item">{{ summary.institutions }} institutions</span>
+                <span class="summary-item">{{ summary.degrees }} qualifications</span>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="education-section">
+    <div class="container">
+        <div class="education-timeline">
+            {% for edu in education %}
+                <article class="education-item" data-current="{{ edu.is_current }}">
+                    <div class="education-timeline-marker">
+                        <span class="marker-dot"></span>
+                        {% if not loop.last %}
+                            <span class="marker-line"></span>
+                        {% endif %}
+                    </div>
+                    <div class="education-content">
+                        <div class="education-header">
+                            <div class="education-institution-info">
+                                <h3 class="education-institution">{{ edu.institution }}</h3>
+                                {% if edu.is_current %}
+                                    <span class="education-badge current">Current</span>
+                                {% endif %}
+                            </div>
+                            <div class="education-degree">{{ edu.degree }}</div>
+                            {% if edu.field_of_study %}
+                                <div class="education-field">{{ edu.field_of_study }}</div>
+                            {% endif %}
+                            <div class="education-meta">
+                                <span class="education-date">{{ edu.date_range_display }}</span>
+                                {% if edu.grade %}
+                                    <span class="education-grade">Grade: {{ edu.grade_display }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if edu.description %}
+                            <div class="education-description">
+                                {{ edu.description|safe }}
+                            </div>
+                        {% endif %}
+                        {% if edu.achievements %}
+                            <div class="education-achievements">
+                                <h4 class="achievements-label">Key Achievements</h4>
+                                <ul class="achievements-list">
+                                    {% for achievement in edu.achievements.split('\n') %}
+                                        {% if achievement.strip() %}
+                                            <li>{{ achievement.strip() }}</li>
+                                        {% endif %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty-state">
+                    <p>No education entries published yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .education-section {
+        padding: var(--spacing-xl) 0 var(--spacing-3xl);
+    }
+
+    .education-summary {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xl);
+        margin-top: var(--spacing-lg);
+        flex-wrap: wrap;
+    }
+
+    .summary-item {
+        font-size: var(--font-size-sm);
+        font-weight: 760;
+        color: var(--ui-text-2);
+        padding: 0.5rem 1rem;
+        background: #ffffff;
+        border: 1px solid var(--ui-border);
+        border-radius: var(--ui-radius);
+    }
+
+    .education-timeline {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+
+    .education-item {
+        display: flex;
+        gap: var(--spacing-lg);
+        position: relative;
+    }
+
+    .education-timeline-marker {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 6px;
+        flex-shrink: 0;
+    }
+
+    .marker-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--ui-primary);
+        border: 2px solid var(--ui-bg);
+        flex-shrink: 0;
+        z-index: 1;
+    }
+
+    .education-item[data-current="true"] .marker-dot {
+        background: var(--ui-success);
+        box-shadow: 0 0 0 5px rgba(21, 128, 61, 0.1);
+    }
+
+    .marker-line {
+        width: 2px;
+        flex: 1;
+        background: var(--ui-border);
+        margin: 4px 0;
+    }
+
+    .education-content {
+        flex: 1;
+        padding-bottom: var(--spacing-lg);
+    }
+
+    .education-header {
+        margin-bottom: var(--spacing-md);
+    }
+
+    .education-institution-info {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md);
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .education-institution {
+        font-size: var(--font-size-xl);
+        font-weight: 780;
+        color: var(--ui-text);
+        margin: 0;
+    }
+
+    .education-badge {
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+        padding: 0.125rem 0.5rem;
+        border-radius: var(--ui-radius);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .education-badge.current {
+        background: var(--ui-success);
+        color: #ffffff;
+    }
+
+    .education-degree {
+        font-size: var(--font-size-lg);
+        font-weight: 700;
+        color: var(--ui-text-2);
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .education-field {
+        font-size: var(--font-size-base);
+        color: var(--ui-muted);
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .education-meta {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-lg);
+        flex-wrap: wrap;
+        margin-top: var(--spacing-xs);
+    }
+
+    .education-date,
+    .education-grade {
+        font-size: var(--font-size-sm);
+        color: var(--ui-muted);
+    }
+
+    .education-description {
+        color: var(--ui-text-2);
+        line-height: 1.72;
+        margin-bottom: var(--spacing-md);
+    }
+
+    .education-achievements {
+        margin-top: var(--spacing-md);
+    }
+
+    .achievements-label {
+        font-size: var(--font-size-sm);
+        font-weight: 780;
+        color: var(--ui-text);
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .achievements-list {
+        list-style: none;
+        padding: 0;
+    }
+
+    .achievements-list li {
+        padding: var(--spacing-xs) 0 var(--spacing-xs) var(--spacing-lg);
+        position: relative;
+        color: var(--ui-text-2);
+        font-size: var(--font-size-sm);
+        line-height: var(--line-height-base);
+    }
+
+    .achievements-list li::before {
+        content: '→';
+        position: absolute;
+        left: 0;
+        color: var(--ui-primary);
+        font-weight: 500;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: var(--spacing-2xl) var(--spacing-xl);
+        color: var(--ui-muted);
+    }
+
+    .empty-state p {
+        font-size: var(--font-size-base);
+    }
+
+    @media (max-width: 768px) {
+        .education-item {
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .education-timeline-marker {
+            flex-direction: row;
+            padding-top: 0;
+        }
+
+        .marker-line {
+            width: auto;
+            height: 2px;
+            flex: 1;
+            margin: 0 4px;
+        }
+
+        .education-meta {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--spacing-xs);
+        }
+
+        .education-summary {
+            gap: var(--spacing-md);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .education-institution-info {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: var(--spacing-xs);
+        }
+    }
+</style>
+{% endblock %}

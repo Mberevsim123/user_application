@@ -1,0 +1,192 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}{% if certification %}Edit{% else %}Create{% endif %} Certification · Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-certification-form">
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">{% if certification %}Edit{% else %}Create{% endif %} Certification</h1>
+            <p class="admin-page-subtitle">{% if certification %}Update{% else %}Add{% endif %} a professional certification</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.certifications') }}" class="btn btn-secondary btn-small">
+                ← Back to Certifications
+            </a>
+        </div>
+    </div>
+
+    <div class="admin-card" style="max-width: 700px;">
+        <div class="admin-card-body">
+            <form method="POST" enctype="multipart/form-data" class="admin-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+
+                <div class="form-group">
+                    <label for="name" class="form-label">Certification Name <span class="required">*</span></label>
+                    <input type="text" id="name" name="name" class="form-input"
+                           value="{{ certification.name if certification else '' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="issuer" class="form-label">Issuer <span class="required">*</span></label>
+                    <input type="text" id="issuer" name="issuer" class="form-input"
+                           value="{{ certification.issuer if certification else '' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="credential_id" class="form-label">Credential ID</label>
+                    <input type="text" id="credential_id" name="credential_id" class="form-input"
+                           value="{{ certification.credential_id if certification else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="credential_url" class="form-label">Credential URL</label>
+                    <input type="url" id="credential_url" name="credential_url" class="form-input"
+                           value="{{ certification.credential_url if certification else '' }}"
+                           placeholder="https://verify.example.com/credential/...">
+                </div>
+
+                <div class="form-group">
+                    <label for="logo" class="form-label">Logo Image</label>
+                    {% if certification and certification.logo_url %}
+                        <div class="current-image">
+                            <img src="{{ certification.logo_url }}" alt="{{ certification.issuer }}" class="current-logo">
+                            <p class="current-image-label">Current logo</p>
+                        </div>
+                    {% endif %}
+                    <input type="file" id="logo" name="logo" class="form-input" accept="image/*">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="issue_date" class="form-label">Issue Date <span class="required">*</span></label>
+                        <input type="date" id="issue_date" name="issue_date" class="form-input"
+                               value="{{ certification.issue_date.isoformat() if certification and certification.issue_date else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expiry_date" class="form-label">Expiry Date</label>
+                        <input type="date" id="expiry_date" name="expiry_date" class="form-input"
+                               value="{{ certification.expiry_date.isoformat() if certification and certification.expiry_date else '' }}">
+                    </div>
+                </div>
+
+                <div class="form-group checkbox">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="is_lifetime" name="is_lifetime" value="true"
+                               {% if certification and certification.is_lifetime %}checked{% endif %}>
+                        <span>Lifetime certification (no expiry)</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea id="description" name="description" class="form-input" rows="4">{{ certification.description if certification else '' }}</textarea>
+                </div>
+
+                <div class="form-group checkbox">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="is_active" name="is_active" value="true"
+                               {% if certification and certification.is_active %}checked{% endif %}>
+                        <span>Active (visible on portfolio)</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label for="display_order" class="form-label">Display Order</label>
+                    <input type="number" id="display_order" name="display_order" class="form-input"
+                           value="{{ certification.display_order if certification else 0 }}" min="0">
+                </div>
+
+                <div class="admin-form-actions">
+                    <a href="{{ url_for('admin.certifications') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        {% if certification %}Update{% else %}Create{% endif %} Certification
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-certification-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-md);
+    }
+
+    .current-image {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md);
+        padding: var(--spacing-md);
+        background: var(--bg-tertiary);
+        border-radius: var(--border-radius);
+        margin-bottom: var(--spacing-md);
+    }
+
+    .current-logo {
+        width: 50px;
+        height: 50px;
+        object-fit: contain;
+        background: var(--bg-primary);
+        border-radius: var(--border-radius);
+        padding: var(--spacing-xs);
+    }
+
+    .current-image-label {
+        font-size: var(--font-size-sm);
+        color: var(--text-muted);
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        cursor: pointer;
+        color: var(--text-secondary);
+        font-size: var(--font-size-sm);
+    }
+
+    .admin-form-actions {
+        display: flex;
+        gap: var(--spacing-md);
+        padding-top: var(--spacing-lg);
+        border-top: 1px solid var(--border-color);
+        margin-top: var(--spacing-md);
+    }
+
+    .required {
+        color: var(--danger);
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-form-actions {
+            flex-direction: column;
+        }
+
+        .admin-form-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}

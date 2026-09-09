@@ -1,0 +1,356 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}{% if project %}Edit{% else %}Create{% endif %} Project · Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-project-form">
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">{% if project %}Edit{% else %}Create{% endif %} Project</h1>
+            <p class="admin-page-subtitle">{% if project %}Update{% else %}Add a new{% endif %} project to your portfolio</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.projects') }}" class="btn btn-secondary btn-small">
+                ← Back to Projects
+            </a>
+        </div>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="admin-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+
+        <div class="admin-form-grid">
+            <!-- Basic Information -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title">Basic Information</h3>
+                </div>
+                <div class="admin-card-body">
+                    <div class="form-group">
+                        <label for="title" class="form-label">Title <span class="required">*</span></label>
+                        <input type="text" id="title" name="title" class="form-input"
+                               value="{{ project.title if project else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="summary" class="form-label">Summary <span class="required">*</span></label>
+                        <input type="text" id="summary" name="summary" class="form-input"
+                               value="{{ project.summary if project else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description" class="form-label">Description <span class="required">*</span></label>
+                        <textarea id="description" name="description" class="form-input" rows="6" required>{{ project.description if project else '' }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status" class="form-label">Status <span class="required">*</span></label>
+                        <select id="status" name="status" class="form-input">
+                            <option value="draft" {% if project and project.status == 'draft' %}selected{% endif %}>Draft</option>
+                            <option value="published" {% if project and project.status == 'published' %}selected{% endif %}>Published</option>
+                            <option value="archived" {% if project and project.status == 'archived' %}selected{% endif %}>Archived</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group checkbox">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="is_featured" name="is_featured" value="true"
+                                   {% if project and project.is_featured %}checked{% endif %}>
+                            <span>Featured Project</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="display_order" class="form-label">Display Order</label>
+                        <input type="number" id="display_order" name="display_order" class="form-input"
+                               value="{{ project.display_order if project else 0 }}" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="completion_date" class="form-label">Completion Date</label>
+                        <input type="date" id="completion_date" name="completion_date" class="form-input"
+                               value="{{ project.completion_date.isoformat() if project and project.completion_date else '' }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- URLs & Media -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title">URLs & Media</h3>
+                </div>
+                <div class="admin-card-body">
+                    <div class="form-group">
+                        <label for="featured_image" class="form-label">Featured Image</label>
+                        {% if project and project.featured_image_url %}
+                            <div class="current-image">
+                                <img src="{{ project.featured_image_url }}" alt="{{ project.title }}" class="current-thumb">
+                                <p class="current-image-label">Current image</p>
+                            </div>
+                        {% endif %}
+                        <input type="file" id="featured_image" name="featured_image" class="form-input" accept="image/*">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="live_demo_url" class="form-label">Live Demo URL</label>
+                        <input type="url" id="live_demo_url" name="live_demo_url" class="form-input"
+                               value="{{ project.live_demo_url if project else '' }}"
+                               placeholder="https://example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="github_url" class="form-label">GitHub URL</label>
+                        <input type="url" id="github_url" name="github_url" class="form-input"
+                               value="{{ project.github_url if project else '' }}"
+                               placeholder="https://github.com/username/repo">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="documentation_url" class="form-label">Documentation URL</label>
+                        <input type="url" id="documentation_url" name="documentation_url" class="form-input"
+                               value="{{ project.documentation_url if project else '' }}"
+                               placeholder="https://docs.example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="video_url" class="form-label">Video URL</label>
+                        <input type="url" id="video_url" name="video_url" class="form-input"
+                               value="{{ project.video_url if project else '' }}"
+                               placeholder="https://youtube.com/watch?v=...">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills & Tags -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title">Skills</h3>
+                </div>
+                <div class="admin-card-body">
+                    <div class="form-group">
+                        <label class="form-label">Select Skills</label>
+                        {% set chosen_skills = selected_skills|default([]) %}
+                        {% if skills %}
+                        <div class="selection-grid" role="group" aria-label="Project skills">
+                            {% for skill in skills %}
+                                <label class="selection-option">
+                                    <input type="checkbox" name="skill_ids" value="{{ skill.id }}"
+                                           {% if skill.id in chosen_skills %}checked{% endif %}>
+                                    <span>
+                                        <strong>{{ skill.name }}</strong>
+                                        <small>{{ skill.category }}</small>
+                                    </span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                        <p class="form-hint">Select one skill or multiple skills for this project.</p>
+                        {% else %}
+                        <p class="form-hint">No skills available yet. Create skills first, then attach them to projects.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title">Tags</h3>
+                </div>
+                <div class="admin-card-body">
+                    <div class="form-group">
+                        <label for="tag_ids" class="form-label">Select Tags</label>
+                        <select id="tag_ids" name="tag_ids" multiple class="form-input" size="5">
+                            {% for tag in tags %}
+                                <option value="{{ tag.id }}"
+                                        {% if project and tag.id in selected_tags %}selected{% endif %}>
+                                    {{ tag.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <p class="form-hint">Hold Ctrl/Cmd to select multiple tags</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Details -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title">Additional Details</h3>
+                </div>
+                <div class="admin-card-body">
+                    <div class="form-group">
+                        <label for="estimated_hours" class="form-label">Estimated Hours</label>
+                        <input type="number" id="estimated_hours" name="estimated_hours" class="form-input"
+                               value="{{ project.estimated_hours if project else '' }}" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="team_size" class="form-label">Team Size</label>
+                        <input type="number" id="team_size" name="team_size" class="form-input"
+                               value="{{ project.team_size if project else '' }}" min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="difficulty" class="form-label">Difficulty</label>
+                        <select id="difficulty" name="difficulty" class="form-input">
+                            <option value="">Select Difficulty</option>
+                            <option value="Easy" {% if project and project.difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                            <option value="Medium" {% if project and project.difficulty == 'Medium' %}selected{% endif %}>Medium</option>
+                            <option value="Hard" {% if project and project.difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-form-actions">
+            <a href="{{ url_for('admin.projects') }}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">
+                {% if project %}Update{% else %}Create{% endif %} Project
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                    <polyline points="17 21 17 13 7 13 7 21"/>
+                    <polyline points="7 3 7 8 15 8"/>
+                </svg>
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-project-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+
+    .admin-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-xl);
+    }
+
+    .current-image {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md);
+        padding: var(--spacing-md);
+        background: var(--bg-tertiary);
+        border-radius: var(--border-radius);
+        margin-bottom: var(--spacing-md);
+    }
+
+    .current-thumb {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: var(--border-radius);
+    }
+
+    .current-image-label {
+        font-size: var(--font-size-sm);
+        color: var(--text-muted);
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        cursor: pointer;
+        color: var(--text-secondary);
+        font-size: var(--font-size-sm);
+    }
+
+    .form-hint {
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
+        margin-top: var(--spacing-xs);
+    }
+
+    .selection-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: var(--spacing-sm);
+        max-height: 280px;
+        overflow-y: auto;
+        padding: var(--spacing-xs);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        background: var(--bg-primary);
+    }
+
+    .selection-option {
+        display: grid;
+        grid-template-columns: 18px minmax(0, 1fr);
+        gap: var(--spacing-sm);
+        align-items: start;
+        min-height: 58px;
+        padding: var(--spacing-sm);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        background: var(--bg-secondary);
+        cursor: pointer;
+        transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .selection-option:hover,
+    .selection-option:has(input:checked) {
+        border-color: var(--accent-color);
+        background: var(--bg-hover);
+    }
+
+    .selection-option input {
+        margin-top: 0.2rem;
+    }
+
+    .selection-option span {
+        min-width: 0;
+    }
+
+    .selection-option strong,
+    .selection-option small {
+        display: block;
+        overflow-wrap: anywhere;
+    }
+
+    .selection-option strong {
+        color: var(--text-primary);
+        font-size: var(--font-size-sm);
+        line-height: 1.3;
+    }
+
+    .selection-option small {
+        margin-top: 0.15rem;
+        color: var(--text-muted);
+        font-size: var(--font-size-xs);
+    }
+
+    .admin-form-actions {
+        display: flex;
+        gap: var(--spacing-md);
+        padding-top: var(--spacing-lg);
+        border-top: 1px solid var(--border-color);
+        margin-top: var(--spacing-md);
+    }
+
+    .required {
+        color: var(--danger);
+    }
+
+    @media (max-width: 768px) {
+        .admin-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-form-actions {
+            flex-direction: column;
+        }
+
+        .admin-form-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}

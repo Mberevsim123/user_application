@@ -1,0 +1,71 @@
+{% extends 'app/base.html' %}
+
+{% block title %}Experience · {{ profile.full_name if profile else site_name if site_name else 'Portfolio' }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+    <div class="container">
+        <h1 class="page-title">Experience</h1>
+        <p class="page-subtitle">Professional journey and engineering impact.</p>
+        {% if summary %}
+            <div class="experience-summary">
+                <span class="summary-item">{{ summary.total_years }}+ years</span>
+                <span class="summary-item">{{ summary.companies }} companies</span>
+                <span class="summary-item">{{ summary.total_experiences }} roles</span>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="experience-section">
+    <div class="container">
+        <div class="experience-timeline">
+            {% for exp in experiences %}
+                <article class="experience-item" data-current="{{ exp.is_current }}">
+                    <div class="experience-timeline-marker">
+                        <span class="marker-dot"></span>
+                        {% if not loop.last %}
+                            <span class="marker-line"></span>
+                        {% endif %}
+                    </div>
+                    <div class="experience-content">
+                        <div class="experience-header">
+                            <div class="experience-company-info">
+                                <h3 class="experience-company">{{ exp.company }}</h3>
+                                {% if exp.is_current %}
+                                    <span class="experience-badge current">Current</span>
+                                {% endif %}
+                            </div>
+                            <span class="experience-role">{{ exp.role }}</span>
+                            <div class="experience-meta">
+                                <span class="experience-date">{{ exp.date_range_display }}</span>
+                                {% if exp.location %}
+                                    <span class="experience-location">Location: {{ exp.location }}</span>
+                                {% endif %}
+                                <span class="experience-duration">{{ exp.duration_display }}</span>
+                            </div>
+                        </div>
+                        <div class="experience-description">
+                            {{ exp.description|safe }}
+                        </div>
+                        {% if exp.technologies %}
+                            <div class="experience-technologies">
+                                <span class="tech-label">Technologies:</span>
+                                <div class="tech-tags">
+                                    {% for tech in exp.technologies.split(',') %}
+                                        <span class="tech-tag">{{ tech.strip() }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </article>
+            {% else %}
+                <div class="empty-state">
+                    <p>No experience entries published yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

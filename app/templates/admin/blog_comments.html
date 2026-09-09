@@ -1,0 +1,114 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Blog Comments · Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-comments">
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Blog Comments</h1>
+            <p class="admin-page-subtitle">Review reader responses before they appear publicly</p>
+            {% if stats %}
+                <div class="summary-row">
+                    <span>{{ stats.total }} total</span>
+                    <span>{{ stats.pending }} pending</span>
+                    <span>{{ stats.approved }} approved</span>
+                    <span>{{ stats.spam }} spam</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="admin-filter-row">
+        <a href="{{ url_for('admin.blog_comments') }}" class="{% if not active_status %}active{% endif %}">All</a>
+        <a href="{{ url_for('admin.blog_comments', status='pending') }}" class="{% if active_status == 'pending' %}active{% endif %}">Pending</a>
+        <a href="{{ url_for('admin.blog_comments', status='approved') }}" class="{% if active_status == 'approved' %}active{% endif %}">Approved</a>
+        <a href="{{ url_for('admin.blog_comments', status='rejected') }}" class="{% if active_status == 'rejected' %}active{% endif %}">Rejected</a>
+        <a href="{{ url_for('admin.blog_comments', status='spam') }}" class="{% if active_status == 'spam' %}active{% endif %}">Spam</a>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-body">
+            {% if comments %}
+                <div class="comment-list">
+                    {% for comment in comments %}
+                        <article class="comment-item">
+                            <div class="comment-header">
+                                <div>
+                                    <div class="comment-author">{{ comment.author_name }}</div>
+                                    <div class="comment-meta">
+                                        {{ comment.author_email }}
+                                        {% if comment.post %} · {{ comment.post.title }}{% endif %}
+                                        · {{ comment.created_at.strftime('%b %d, %Y') if comment.created_at else '' }}
+                                    </div>
+                                </div>
+                                <span class="status-badge status-{{ comment.status }}">{{ comment.status|title }}</span>
+                            </div>
+                            <div class="comment-content">{{ comment.content }}</div>
+                            <div class="action-buttons">
+                                {% if comment.status != 'approved' %}
+                                    <form method="POST" action="{{ url_for('admin.moderate_blog_comment', comment_id=comment.id, action='approve') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+                                        <button type="submit" class="btn btn-secondary btn-small"><i data-feather="check"></i> Approve</button>
+                                    </form>
+                                {% endif %}
+                                {% if comment.status != 'rejected' %}
+                                    <form method="POST" action="{{ url_for('admin.moderate_blog_comment', comment_id=comment.id, action='reject') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+                                        <button type="submit" class="btn btn-secondary btn-small"><i data-feather="x"></i> Reject</button>
+                                    </form>
+                                {% endif %}
+                                {% if comment.status != 'spam' %}
+                                    <form method="POST" action="{{ url_for('admin.moderate_blog_comment', comment_id=comment.id, action='spam') }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+                                        <button type="submit" class="btn btn-secondary btn-small"><i data-feather="shield"></i> Spam</button>
+                                    </form>
+                                {% endif %}
+                                <form method="POST" action="{{ url_for('admin.moderate_blog_comment', comment_id=comment.id, action='delete') }}" onsubmit="return confirm('Delete this comment?')">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+                                    <button type="submit" class="btn btn-secondary btn-small danger"><i data-feather="trash-2"></i> Delete</button>
+                                </form>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="admin-empty-state">
+                    <p>No comments match this view.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-comments { display: flex; flex-direction: column; gap: var(--spacing-lg); }
+    .summary-row, .admin-filter-row, .action-buttons { display: flex; flex-wrap: wrap; gap: var(--spacing-sm); align-items: center; }
+    .summary-row { margin-top: var(--spacing-md); }
+    .summary-row span, .admin-filter-row a {
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        background: var(--bg-tertiary);
+        color: var(--text-secondary);
+        font-size: var(--font-size-xs);
+        font-weight: 600;
+        padding: 0.25rem 0.6rem;
+        text-decoration: none;
+    }
+    .admin-filter-row a.active { border-color: var(--accent-color); color: var(--accent-color); background: var(--bg-hover); }
+    .comment-list { display: flex; flex-direction: column; gap: var(--spacing-md); }
+    .comment-item { border: 1px solid var(--border-color); border-radius: var(--border-radius); background: var(--bg-tertiary); padding: var(--spacing-lg); }
+    .comment-header { display: flex; justify-content: space-between; gap: var(--spacing-md); align-items: flex-start; margin-bottom: var(--spacing-md); }
+    .comment-author { color: var(--text-primary); font-weight: 700; }
+    .comment-meta { color: var(--text-muted); font-size: var(--font-size-xs); margin-top: 0.15rem; }
+    .comment-content { color: var(--text-secondary); line-height: 1.6; margin-bottom: var(--spacing-md); white-space: pre-wrap; }
+    .status-badge { border-radius: var(--border-radius); font-size: var(--font-size-xs); font-weight: 700; letter-spacing: 0.04em; padding: 0.15rem 0.5rem; text-transform: uppercase; }
+    .status-approved { background: rgba(52, 199, 89, 0.14); color: var(--success); }
+    .status-pending { background: rgba(255, 149, 0, 0.14); color: var(--warning); }
+    .status-rejected, .status-spam { background: rgba(255, 59, 48, 0.14); color: var(--danger); }
+    .action-buttons form { display: inline-flex; }
+    .btn.danger { color: var(--danger); }
+</style>
+{% endblock %}

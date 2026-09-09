@@ -1,0 +1,298 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Projects · Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-projects">
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Projects</h1>
+            <p class="admin-page-subtitle">Manage your portfolio projects</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.create_project') }}" class="btn btn-primary btn-small">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Add Project
+            </a>
+        </div>
+    </div>
+
+    <div class="admin-card">
+        <div class="admin-card-body">
+            {% if projects %}
+                <div class="admin-table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Project</th>
+                                <th>Status</th>
+                                <th>Skills</th>
+                                <th>Featured</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for project in projects %}
+                                <tr>
+                                    <td>
+                                        <div class="project-cell">
+                                            {% if project.featured_image_url %}
+                                                <img src="{{ project.featured_image_url }}" alt="{{ project.title }}" class="project-thumb">
+                                            {% else %}
+                                                <div class="project-thumb placeholder">📐</div>
+                                            {% endif %}
+                                            <div>
+                                                <div class="project-title">{{ project.title }}</div>
+                                                <div class="project-slug">{{ project.slug }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge status-{{ project.status }}">{{ project.status|title }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="skill-tags">
+                                            {% for skill in project.skills[:3] %}
+                                                <span class="skill-tag">{{ skill.name }}</span>
+                                            {% endfor %}
+                                            {% if project.skills.count() > 3 %}
+                                                <span class="skill-tag more">+{{ project.skills.count() - 3 }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if project.is_featured %}
+                                            <span class="featured-star">★</span>
+                                        {% else %}
+                                            <span class="featured-star inactive">☆</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ project.created_at.strftime('%b %d, %Y') if project.created_at else '' }}</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a href="{{ url_for('admin.edit_project', project_id=project.id) }}" class="btn-icon" title="Edit">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                                </svg>
+                                            </a>
+                                            <form method="POST" action="{{ url_for('admin.toggle_project_featured', project_id=project.id) }}" style="display:inline;">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+                                                <button type="submit" class="btn-icon" title="Toggle Featured">
+                                                    {% if project.is_featured %}
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2">
+                                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                                        </svg>
+                                                    {% else %}
+                                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                                        </svg>
+                                                    {% endif %}
+                                                </button>
+                                            </form>
+                                            <form method="POST" action="{{ url_for('admin.delete_project', project_id=project.id) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this project?')">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+                                                <button type="submit" class="btn-icon danger" title="Delete">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                        <polyline points="3 6 5 6 21 6"/>
+                                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                                    </svg>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="admin-empty-state">
+                    <p>No projects yet. <a href="{{ url_for('admin.create_project') }}">Create your first project →</a></p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-projects {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+
+    .admin-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: var(--font-size-sm);
+    }
+
+    .admin-table th {
+        text-align: left;
+        padding: var(--spacing-md) var(--spacing-sm);
+        border-bottom: 1px solid var(--border-color);
+        color: var(--text-muted);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: var(--font-size-xs);
+        letter-spacing: 0.05em;
+    }
+
+    .admin-table td {
+        padding: var(--spacing-md) var(--spacing-sm);
+        border-bottom: 1px solid var(--border-color);
+        vertical-align: middle;
+    }
+
+    .admin-table tr:hover td {
+        background: var(--bg-hover);
+    }
+
+    .project-cell {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md);
+    }
+
+    .project-thumb {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--border-radius);
+        object-fit: cover;
+        background: var(--bg-tertiary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: var(--font-size-lg);
+        flex-shrink: 0;
+    }
+
+    .project-title {
+        font-weight: 500;
+        color: var(--text-primary);
+    }
+
+    .project-slug {
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
+    }
+
+    .status-badge {
+        font-size: var(--font-size-xs);
+        font-weight: 500;
+        padding: 0.125rem 0.5rem;
+        border-radius: var(--border-radius);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .status-published { background: rgba(52, 199, 89, 0.15); color: var(--success); }
+    .status-draft { background: rgba(255, 149, 0, 0.15); color: var(--warning); }
+    .status-archived { background: rgba(107, 107, 107, 0.15); color: var(--text-muted); }
+
+    .skill-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--spacing-xs);
+    }
+
+    .skill-tag {
+        font-size: var(--font-size-xs);
+        padding: 0.0625rem 0.375rem;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius);
+        color: var(--text-secondary);
+    }
+
+    .skill-tag.more {
+        background: var(--bg-hover);
+        border-color: var(--border-hover);
+    }
+
+    .featured-star {
+        color: var(--warning);
+        font-size: var(--font-size-lg);
+    }
+
+    .featured-star.inactive {
+        color: var(--text-muted);
+    }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-xs);
+    }
+
+    .btn-icon {
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: var(--border-radius);
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all var(--transition-fast);
+    }
+
+    .btn-icon:hover {
+        background: var(--bg-hover);
+        color: var(--text-primary);
+    }
+
+    .btn-icon.danger:hover {
+        background: rgba(255, 59, 48, 0.15);
+        color: var(--danger);
+    }
+
+    .admin-empty-state {
+        padding: var(--spacing-2xl);
+        text-align: center;
+        color: var(--text-muted);
+    }
+
+    .admin-empty-state a {
+        color: var(--accent-color);
+        text-decoration: none;
+    }
+
+    .admin-empty-state a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+        .admin-table {
+            font-size: var(--font-size-xs);
+        }
+
+        .project-thumb {
+            width: 30px;
+            height: 30px;
+            font-size: var(--font-size-base);
+        }
+
+        .admin-table th,
+        .admin-table td {
+            padding: var(--spacing-sm) var(--spacing-xs);
+        }
+
+        .skill-tags {
+            display: none;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,127 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Admin Login · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="admin-login-page">
+    <div class="container">
+        <div class="admin-login-container">
+            <div class="admin-login-card">
+                <div class="admin-login-header">
+                    <div class="admin-login-logo">
+                        <span class="logo-text">{{ site_name }}</span>
+                        <span class="logo-dot"></span>
+                    </div>
+                    <h1 class="admin-login-title">Admin Access</h1>
+                    <p class="admin-login-subtitle">Sign in to manage your portfolio</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('admin.login') }}" class="admin-login-form" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+
+                    <div class="form-group">
+                        <label for="username" class="form-label">Username or Email</label>
+                        <input type="text" id="username" name="username" class="form-input"
+                               placeholder="Enter your username or email" required autofocus>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" id="password" name="password" class="form-input"
+                               placeholder="Enter your password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large btn-full">
+                        Sign In
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M12 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="admin-login-footer">
+                    <p class="admin-login-help">
+                        Need help? Contact the system administrator.
+                    </p>
+                    <p class="admin-login-version">v{{ admin_version|default('1.0.0') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-login-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-primary);
+        padding: var(--spacing-lg);
+    }
+
+    .admin-login-container {
+        width: 100%;
+        max-width: 420px;
+    }
+
+    .admin-login-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-lg);
+        padding: var(--spacing-2xl);
+    }
+
+    .admin-login-header {
+        text-align: center;
+        margin-bottom: var(--spacing-xl);
+    }
+
+    .admin-login-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        font-size: var(--font-size-xl);
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: var(--spacing-md);
+    }
+
+    .admin-login-title {
+        font-size: var(--font-size-2xl);
+        font-weight: 700;
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .admin-login-subtitle {
+        color: var(--text-secondary);
+        font-size: var(--font-size-base);
+    }
+
+    .admin-login-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-lg);
+    }
+
+    .admin-login-footer {
+        margin-top: var(--spacing-xl);
+        text-align: center;
+        padding-top: var(--spacing-lg);
+        border-top: 1px solid var(--border-color);
+    }
+
+    .admin-login-help {
+        font-size: var(--font-size-sm);
+        color: var(--text-muted);
+    }
+
+    .admin-login-version {
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
+        margin-top: var(--spacing-sm);
+    }
+</style>
+{% endblock %}

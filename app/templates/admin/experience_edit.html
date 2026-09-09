@@ -1,0 +1,188 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}{% if experience %}Edit{% else %}Create{% endif %} Experience · Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-experience-form">
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">{% if experience %}Edit{% else %}Create{% endif %} Experience</h1>
+            <p class="admin-page-subtitle">{% if experience %}Update{% else %}Add{% endif %} your work experience</p>
+        </div>
+        <div>
+            <a href="{{ url_for('admin.experiences') }}" class="btn btn-secondary btn-small">
+                ← Back to Experiences
+            </a>
+        </div>
+    </div>
+
+    <div class="admin-card" style="max-width: 860px;">
+        <div class="admin-card-body">
+            <form method="POST" class="admin-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="company" class="form-label">Company <span class="required">*</span></label>
+                        <input type="text" id="company" name="company" class="form-input"
+                               value="{{ experience.company if experience else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="role" class="form-label">Role <span class="required">*</span></label>
+                        <input type="text" id="role" name="role" class="form-input"
+                               value="{{ experience.role if experience else '' }}" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="company_logo_url" class="form-label">Company Logo URL</label>
+                        <input type="url" id="company_logo_url" name="company_logo_url" class="form-input"
+                               value="{{ experience.company_logo_url if experience and experience.company_logo_url else '' }}"
+                               placeholder="https://example.com/logo.png">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="company_website" class="form-label">Company Website</label>
+                        <input type="url" id="company_website" name="company_website" class="form-input"
+                               value="{{ experience.company_website if experience and experience.company_website else '' }}"
+                               placeholder="https://example.com">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="location" class="form-label">Location</label>
+                        <input type="text" id="location" name="location" class="form-input"
+                               value="{{ experience.location if experience and experience.location else '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employment_type" class="form-label">Employment Type</label>
+                        <select id="employment_type" name="employment_type" class="form-input">
+                            <option value="full-time" {% if not experience or experience.employment_type == 'full-time' %}selected{% endif %}>Full-time</option>
+                            <option value="part-time" {% if experience and experience.employment_type == 'part-time' %}selected{% endif %}>Part-time</option>
+                            <option value="contract" {% if experience and experience.employment_type == 'contract' %}selected{% endif %}>Contract</option>
+                            <option value="internship" {% if experience and experience.employment_type == 'internship' %}selected{% endif %}>Internship</option>
+                            <option value="freelance" {% if experience and experience.employment_type == 'freelance' %}selected{% endif %}>Freelance</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group checkbox">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="is_current" name="is_current" value="true"
+                               {% if experience and experience.is_current %}checked{% endif %}>
+                        <span>I currently work here</span>
+                    </label>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="start_date" class="form-label">Start Date <span class="required">*</span></label>
+                        <input type="date" id="start_date" name="start_date" class="form-input"
+                               value="{{ experience.start_date.isoformat() if experience and experience.start_date else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="end_date" class="form-label">End Date</label>
+                        <input type="date" id="end_date" name="end_date" class="form-input"
+                               value="{{ experience.end_date.isoformat() if experience and experience.end_date else '' }}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description" class="form-label">Description <span class="required">*</span></label>
+                    <textarea id="description" name="description" class="form-input" rows="6" required>{{ experience.description if experience else '' }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="achievements" class="form-label">Key Achievements</label>
+                    <textarea id="achievements" name="achievements" class="form-input" rows="5"
+                              placeholder="One achievement per line">{{ experience.achievements if experience and experience.achievements else '' }}</textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="technologies" class="form-label">Technologies</label>
+                        <input type="text" id="technologies" name="technologies" class="form-input"
+                               value="{{ experience.technologies if experience and experience.technologies else '' }}"
+                               placeholder="Python, Flask, PostgreSQL">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="display_order" class="form-label">Display Order</label>
+                        <input type="number" id="display_order" name="display_order" class="form-input"
+                               value="{{ experience.display_order if experience else 0 }}" min="0">
+                    </div>
+                </div>
+
+                <div class="admin-form-actions">
+                    <a href="{{ url_for('admin.experiences') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">
+                        {% if experience %}Update{% else %}Create{% endif %} Experience
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                            <polyline points="17 21 17 13 7 13 7 21"/>
+                            <polyline points="7 3 7 8 15 8"/>
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-experience-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-md);
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        cursor: pointer;
+        color: var(--text-secondary);
+        font-size: var(--font-size-sm);
+    }
+
+    .admin-form-actions {
+        display: flex;
+        gap: var(--spacing-md);
+        padding-top: var(--spacing-lg);
+        border-top: 1px solid var(--border-color);
+        margin-top: var(--spacing-md);
+    }
+
+    .required {
+        color: var(--danger);
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-form-actions {
+            flex-direction: column;
+        }
+
+        .admin-form-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}

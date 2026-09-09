@@ -1,0 +1,281 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Edit Profile · Admin{% endblock %}
+
+{% block admin_content %}
+<div class="admin-profile-edit">
+    <div class="admin-page-header">
+        <div>
+            <h1 class="admin-page-title">Edit Profile</h1>
+            <p class="admin-page-subtitle">Update your personal and professional information</p>
+        </div>
+        <div>
+            <a href="{{ url_for('app.index') }}" target="_blank" class="btn btn-secondary btn-small">
+                View Public Profile
+            </a>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('admin.profile') }}" enctype="multipart/form-data" class="admin-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+
+        <div class="admin-form-grid">
+            <!-- Personal Information -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title">Personal Information</h3>
+                </div>
+                <div class="admin-card-body">
+                    <div class="form-group">
+                        <label for="full_name" class="form-label">Full Name <span class="required">*</span></label>
+                        <input type="text" id="full_name" name="full_name" class="form-input"
+                               value="{{ profile.full_name if profile else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="headline" class="form-label">Headline <span class="required">*</span></label>
+                        <input type="text" id="headline" name="headline" class="form-input"
+                               value="{{ profile.headline if profile else '' }}" required
+                               placeholder="e.g., Senior Backend Engineer">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bio" class="form-label">Bio <span class="required">*</span></label>
+                        <textarea id="bio" name="bio" class="form-input" rows="6" required>{{ profile.bio if profile else '' }}</textarea>
+                        <p class="form-hint">Tell your professional story. This appears on your public profile.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title">Contact Information</h3>
+                </div>
+                <div class="admin-card-body">
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email <span class="required">*</span></label>
+                        <input type="email" id="email" name="email" class="form-input"
+                               value="{{ profile.email if profile else '' }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone" class="form-label">Phone</label>
+                        <input type="tel" id="phone" name="phone" class="form-input"
+                               value="{{ profile.phone or '' if profile else '' }}"
+                               placeholder="+1 234 567 8900">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location" class="form-label">Location</label>
+                        <input type="text" id="location" name="location" class="form-input"
+                               value="{{ profile.location or '' if profile else '' }}"
+                               placeholder="e.g., Lagos, Nigeria">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Images -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title">Profile Images</h3>
+                </div>
+                <div class="admin-card-body">
+                    <div class="form-group">
+                        <label for="avatar" class="form-label">Profile Image</label>
+                        {% if profile and profile.avatar_url %}
+                            <div class="current-image">
+                                <img src="{{ profile.avatar_url }}" alt="Current avatar" class="current-avatar">
+                                <p class="current-image-label">Current image</p>
+                            </div>
+                        {% endif %}
+                        <input type="file" id="avatar" name="avatar" class="form-input" accept="image/*">
+                        <p class="form-hint">Recommended: Square image, at least 400x400px</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="resume" class="form-label">Resume / CV</label>
+                        {% if profile and profile.resume_url %}
+                            <div class="current-file">
+                                <a href="{{ url_for('app.resume_view') }}" target="_blank" rel="noopener" class="current-file-link">
+                                    📄 View current resume
+                                </a>
+                            </div>
+                        {% endif %}
+                        <input type="file" id="resume" name="resume" class="form-input" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                        <p class="form-hint">Upload PDF or DOCX format only</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Links -->
+            <div class="admin-card">
+                <div class="admin-card-header">
+                    <h3 class="admin-card-title">Social Links</h3>
+                    <span class="admin-card-subtitle">Update your social media profiles</span>
+                </div>
+                <div class="admin-card-body">
+                    <div class="form-group">
+                        <label for="github_url" class="form-label">GitHub</label>
+                        <input type="url" id="github_url" name="github_url" class="form-input"
+                               value="{{ profile.github_url or '' if profile else '' }}"
+                               placeholder="https://github.com/username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="linkedin_url" class="form-label">LinkedIn</label>
+                        <input type="url" id="linkedin_url" name="linkedin_url" class="form-input"
+                               value="{{ profile.linkedin_url or '' if profile else '' }}"
+                               placeholder="https://linkedin.com/in/username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="twitter_url" class="form-label">Twitter / X</label>
+                        <input type="url" id="twitter_url" name="twitter_url" class="form-input"
+                               value="{{ profile.twitter_url or '' if profile else '' }}"
+                               placeholder="https://twitter.com/username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="facebook_url" class="form-label">Facebook</label>
+                        <input type="url" id="facebook_url" name="facebook_url" class="form-input"
+                               value="{{ profile.facebook_url or '' if profile else '' }}"
+                               placeholder="https://facebook.com/username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="whatsapp_url" class="form-label">WhatsApp</label>
+                        <input type="url" id="whatsapp_url" name="whatsapp_url" class="form-input"
+                               value="{{ profile.whatsapp_url or '' if profile else '' }}"
+                               placeholder="https://wa.me/1234567890">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="instagram_url" class="form-label">Instagram</label>
+                        <input type="url" id="instagram_url" name="instagram_url" class="form-input"
+                               value="{{ profile.instagram_url or '' if profile else '' }}"
+                               placeholder="https://instagram.com/username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="youtube_url" class="form-label">YouTube</label>
+                        <input type="url" id="youtube_url" name="youtube_url" class="form-input"
+                               value="{{ profile.youtube_url or '' if profile else '' }}"
+                               placeholder="https://youtube.com/@channel">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="website_url" class="form-label">Personal Website</label>
+                        <input type="url" id="website_url" name="website_url" class="form-input"
+                               value="{{ profile.website_url or '' if profile else '' }}"
+                               placeholder="https://yourwebsite.com">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-form-actions">
+            <button type="submit" class="btn btn-primary btn-large">
+                Save Profile
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                    <polyline points="17 21 17 13 7 13 7 21"/>
+                    <polyline points="7 3 7 8 15 8"/>
+                </svg>
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-profile-edit {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-xl);
+    }
+
+    .admin-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--spacing-xl);
+    }
+
+    .current-image {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-md);
+        padding: var(--spacing-md);
+        background: var(--bg-tertiary);
+        border-radius: var(--border-radius);
+        margin-bottom: var(--spacing-md);
+    }
+
+    .current-avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .current-image-label {
+        font-size: var(--font-size-sm);
+        color: var(--text-muted);
+    }
+
+    .current-file {
+        padding: var(--spacing-md);
+        background: var(--bg-tertiary);
+        border-radius: var(--border-radius);
+        margin-bottom: var(--spacing-md);
+    }
+
+    .current-file-link {
+        color: var(--accent-color);
+        text-decoration: none;
+    }
+
+    .current-file-link:hover {
+        text-decoration: underline;
+    }
+
+    .form-hint {
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
+        margin-top: var(--spacing-xs);
+    }
+
+    .admin-card-subtitle {
+        font-size: var(--font-size-sm);
+        color: var(--text-muted);
+    }
+
+    .admin-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--spacing-md);
+        padding-top: var(--spacing-lg);
+        border-top: 1px solid var(--border-color);
+    }
+
+    .required {
+        color: var(--danger);
+    }
+
+    @media (max-width: 768px) {
+        .admin-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .admin-form-actions {
+            flex-direction: column;
+        }
+
+        .admin-form-actions .btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}

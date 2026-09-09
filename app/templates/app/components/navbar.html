@@ -1,0 +1,194 @@
+<nav class="navbar" role="navigation" aria-label="Main navigation">
+    <style>
+        .app-site .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            background: rgba(247, 248, 251, 0.84);
+            border-bottom: 1px solid rgba(219, 227, 236, 0.78);
+            backdrop-filter: blur(18px);
+        }
+
+        .app-site .navbar-container {
+            width: min(var(--ui-container), calc(100% - 40px));
+            min-height: 72px;
+            margin-inline: auto;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .app-site .navbar-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            min-width: 0;
+            color: var(--ui-text);
+            text-decoration: none;
+            font-weight: 900;
+            letter-spacing: 0;
+        }
+
+        .app-site .logo-text {
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .app-site .logo-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 999px;
+            background: var(--ui-primary);
+            box-shadow: 0 0 0 5px rgba(15, 118, 110, 0.12);
+            flex-shrink: 0;
+        }
+
+        .app-site .navbar-links {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.15rem;
+            list-style: none;
+            margin: 0 auto;
+            padding: 0;
+        }
+
+        .app-site .navbar-links a,
+        .app-site .navbar-mobile-links a {
+            border-radius: var(--ui-radius);
+            color: var(--ui-text-2);
+            display: inline-flex;
+            align-items: center;
+            min-height: 38px;
+            padding: 0.55rem 0.72rem;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 750;
+            transition: background 160ms ease, color 160ms ease;
+        }
+
+        .app-site .navbar-links a:hover,
+        .app-site .navbar-links a.active {
+            background: #ffffff;
+            color: var(--ui-primary);
+            box-shadow: 0 1px 0 rgba(17, 24, 39, 0.04);
+        }
+
+        .app-site .navbar-toggle {
+            display: none;
+            width: 42px;
+            height: 42px;
+            margin-left: auto;
+            border: 1px solid var(--ui-border);
+            border-radius: var(--ui-radius);
+            background: #ffffff;
+            color: var(--ui-text);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .app-site .toggle-bar {
+            width: 18px;
+            height: 2px;
+            background: currentColor;
+            border-radius: 99px;
+        }
+
+        .app-site .navbar-mobile {
+            display: none;
+            border-top: 1px solid var(--ui-border);
+            background: rgba(255, 255, 255, 0.96);
+        }
+
+        .app-site .navbar-mobile-links {
+            width: min(var(--ui-container), calc(100% - 40px));
+            margin: 0 auto;
+            padding: 0.85rem 0 1rem;
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.35rem;
+        }
+
+        .app-site .navbar-mobile-links a {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .app-site .navbar-mobile-links .btn {
+            grid-column: 1 / -1;
+            color: #ffffff;
+        }
+
+        @media (max-width: 1080px) {
+            .app-site .navbar-links {
+                display: none;
+            }
+
+            .app-site .navbar-toggle {
+                display: inline-flex;
+            }
+
+            .app-site .navbar-mobile.active,
+            .app-site .navbar-mobile[aria-hidden="false"] {
+                display: block;
+            }
+        }
+    </style>
+    <div class="navbar-container">
+        <a href="{{ url_for('app.index') }}" class="navbar-logo">
+            <span class="logo-text">{{ profile.full_name if profile else site_name if site_name else 'Portfolio'
+                }}</span>
+            <span class="logo-dot"></span>
+        </a>
+
+        <ul class="navbar-links" role="menubar">
+            <li role="none">
+                <a href="{{ url_for('app.index') }}" role="menuitem" {% if request.endpoint=='app.index'
+                    %}class="active" {% endif %}>Home</a>
+            </li>
+            <li role="none">
+                <a href="{{ url_for('app.about') }}" role="menuitem" {% if request.endpoint=='app.about'
+                    %}class="active" {% endif %}>About</a>
+            </li>
+            <li role="none">
+                <a href="{{ url_for('app.projects') }}" role="menuitem" {% if request.endpoint in
+                    ['app.projects', 'app.project_detail' ] %}class="active" {% endif %}>Project</a>
+            </li>
+            <li role="none">
+                <a href="{{ url_for('app.blog') }}" role="menuitem" {% if request.endpoint in
+                    ['app.blog', 'app.blog_detail' ] %}class="active" {% endif %}>Blog</a>
+            </li>
+            <li role="none">
+                <a href="{{ url_for('app.testimonials') }}" role="menuitem" {% if request.endpoint in
+                    ['app.testimonials', 'app.submit_testimonial' ] %}class="active" {% endif %}>Testimonial</a>
+            </li>
+            <li role="none">
+                <a href="{{ url_for('app.contact') }}" role="menuitem" {% if request.endpoint=='app.contact'
+                    %}class="active" {% endif %}>Contact</a>
+            </li>
+        </ul>
+
+        <button class="navbar-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+            <span class="toggle-bar"></span>
+        </button>
+    </div>
+
+    <div class="navbar-mobile" aria-hidden="true">
+        <ul class="navbar-mobile-links">
+            <li><a href="{{ url_for('app.index') }}">Home</a></li>
+            <li><a href="{{ url_for('app.about') }}">About</a></li>
+            <li><a href="{{ url_for('app.projects') }}">Project</a></li>
+            <li><a href="{{ url_for('app.blog') }}">Blog</a></li>
+            <li><a href="{{ url_for('app.testimonials') }}">Testimonial</a></li>
+            <li><a href="{{ url_for('app.contact') }}">Contact</a></li>
+        </ul>
+    </div>
+</nav>

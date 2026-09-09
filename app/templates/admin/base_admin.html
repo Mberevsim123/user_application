@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin · {{ site_name if site_name else 'Portfolio' }}{% endblock %}</title>
+
+    <!-- Admin pages are not indexed -->
+    <meta name="robots" content="noindex, nofollow">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.css">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    {% block extra_css %}{% endblock %}
+
+    <style>
+        .admin-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ---------------------------------------------------------- */
+        /* Sidebar shell                                               */
+        /* ---------------------------------------------------------- */
+        .admin-sidebar {
+            width: 260px;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            flex-shrink: 0;
+            z-index: 50;
+        }
+
+        .admin-sidebar-identity {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .admin-sidebar-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--accent-color);
+            color: var(--text-inverse);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: var(--font-size-sm);
+            flex-shrink: 0;
+        }
+
+        .admin-sidebar-identity-text {
+            min-width: 0;
+        }
+
+        .admin-sidebar-identity-name {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .admin-sidebar-identity-role {
+            font-size: var(--font-size-xs);
+            color: var(--text-muted);
+        }
+
+        .admin-sidebar-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--spacing-md);
+        }
+
+        .admin-sidebar-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .admin-sidebar-scroll::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        .admin-sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+        }
+
+        .admin-sidebar-nav a {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: 0.55rem var(--spacing-md);
+            border-radius: var(--border-radius);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            transition: background var(--transition-fast), color var(--transition-fast);
+        }
+
+        .admin-sidebar-nav a:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .admin-sidebar-nav a.active {
+            background: var(--bg-hover);
+            color: var(--accent-color);
+        }
+
+        .admin-sidebar-nav a.active::before {
+            content: "";
+            position: absolute;
+            left: -8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 18px;
+            border-radius: 2px;
+            background: var(--accent-color);
+        }
+
+        .admin-sidebar-nav a i {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            stroke-width: 2px;
+        }
+
+        .admin-sidebar-nav a .nav-badge {
+            margin-left: auto;
+            background: var(--accent-color);
+            color: var(--text-inverse);
+            font-size: 0.7rem;
+            line-height: 1;
+            padding: 0.25rem 0.45rem;
+            border-radius: 999px;
+            font-weight: 600;
+            min-width: 1.2rem;
+            text-align: center;
+        }
+
+        .admin-sidebar-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: var(--spacing-md) 0.25rem;
+        }
+
+        .admin-sidebar-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            padding: 0.35rem var(--spacing-md) 0.5rem;
+        }
+
+        .admin-sidebar-footer {
+            border-top: 1px solid var(--border-color);
+            padding: var(--spacing-md);
+        }
+
+        .admin-sidebar-footer a {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            padding: 0.55rem var(--spacing-md);
+            border-radius: var(--border-radius);
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            transition: background var(--transition-fast), color var(--transition-fast);
+        }
+
+        .admin-sidebar-footer a:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .admin-sidebar-footer a.active {
+            background: var(--bg-hover);
+            color: var(--accent-color);
+        }
+
+        .admin-sidebar-footer a i {
+            width: 18px;
+            height: 18px;
+            stroke-width: 2px;
+        }
+
+        /* ---------------------------------------------------------- */
+        /* Main content                                                 */
+        /* ---------------------------------------------------------- */
+        .admin-main {
+            flex: 1;
+            margin-left: 260px;
+            padding: var(--spacing-xl);
+            min-height: 100vh;
+        }
+
+        /* ---------------------------------------------------------- */
+        /* Mobile bottom nav                                            */
+        /* ---------------------------------------------------------- */
+        .admin-sidebar-mobile {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: var(--spacing-xs) 0;
+            z-index: 100;
+            justify-content: flex-start;
+            overflow-x: auto;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .admin-sidebar-mobile a {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: var(--spacing-xs);
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.68rem;
+            font-weight: 500;
+            gap: 2px;
+            min-width: 54px;
+        }
+
+        .admin-sidebar-mobile a i {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2px;
+        }
+
+        .admin-sidebar-mobile a.active {
+            color: var(--accent-color);
+        }
+
+        .admin-sidebar-mobile a .nav-badge {
+            position: absolute;
+            top: -2px;
+            right: 10px;
+            background: var(--accent-color);
+            color: var(--text-inverse);
+            font-size: 0.6rem;
+            line-height: 1;
+            padding: 0.15rem 0.35rem;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                display: none;
+            }
+
+            .admin-main {
+                margin-left: 0;
+                padding: var(--spacing-lg);
+                padding-bottom: 80px;
+            }
+
+            .admin-sidebar-mobile {
+                display: flex;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .admin-sidebar-mobile {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="admin-page">
+    {% include 'app/components/flash_messages.html' %}
+
+    <div class="admin-wrapper">
+        <!-- Desktop Sidebar -->
+        <aside class="admin-sidebar" role="navigation" aria-label="Admin Navigation">
+
+            <div class="admin-sidebar-identity">
+                <div class="admin-sidebar-avatar">
+                    {{ (admin_user or "A")[0] | upper }}
+                </div>
+                <div class="admin-sidebar-identity-text">
+                    <div class="admin-sidebar-identity-name">{{ admin_user or "Admin" }}</div>
+                    <div class="admin-sidebar-identity-role">Administrator</div>
+                </div>
+            </div>
+
+            <div class="admin-sidebar-scroll">
+                <nav class="admin-sidebar-nav">
+                    <div class="admin-sidebar-label">Main</div>
+                    <a href="{{ url_for('admin.dashboard') }}"
+                        class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                        <i data-feather="grid"></i> Dashboard
+                    </a>
+                    <a href="{{ url_for('admin.profile') }}"
+                        class="{% if request.endpoint == 'admin.profile' %}active{% endif %}">
+                        <i data-feather="user"></i> Profile
+                    </a>
+
+                    <div class="admin-sidebar-divider"></div>
+                    <div class="admin-sidebar-label">Content</div>
+                    <a href="{{ url_for('admin.projects') }}"
+                        class="{% if request.endpoint in ['admin.projects', 'admin.create_project', 'admin.edit_project'] %}active{% endif %}">
+                        <i data-feather="layers"></i> Projects
+                    </a>
+                    <a href="{{ url_for('admin.tags') }}"
+                        class="{% if request.endpoint in ['admin.tags', 'admin.edit_tag', 'admin.delete_tag'] %}active{% endif %}">
+                        <i data-feather="tag"></i> Tags
+                    </a>
+                    <a href="{{ url_for('admin.skills') }}"
+                        class="{% if request.endpoint in ['admin.skills', 'admin.create_skill', 'admin.edit_skill'] %}active{% endif %}">
+                        <i data-feather="zap"></i> Skills
+                    </a>
+                    <a href="{{ url_for('admin.experiences') }}"
+                        class="{% if request.endpoint in ['admin.experiences', 'admin.create_experience', 'admin.edit_experience'] %}active{% endif %}">
+                        <i data-feather="briefcase"></i> Experience
+                    </a>
+                    <a href="{{ url_for('admin.education') }}"
+                        class="{% if request.endpoint in ['admin.education', 'admin.create_education', 'admin.edit_education'] %}active{% endif %}">
+                        <i data-feather="book-open"></i> Education
+                    </a>
+                    <a href="{{ url_for('admin.certifications') }}"
+                        class="{% if request.endpoint in ['admin.certifications', 'admin.create_certification', 'admin.edit_certification'] %}active{% endif %}">
+                        <i data-feather="award"></i> Certifications
+                    </a>
+                    <a href="{{ url_for('admin.blog_posts') }}"
+                        class="{% if request.endpoint in ['admin.blog_posts', 'admin.create_blog_post', 'admin.edit_blog_post'] %}active{% endif %}">
+                        <i data-feather="file-text"></i> Blog
+                    </a>
+                    <a href="{{ url_for('admin.blog_comments') }}"
+                        class="{% if request.endpoint in ['admin.blog_comments', 'admin.moderate_blog_comment'] %}active{% endif %}">
+                        <i data-feather="message-square"></i> Comments
+                    </a>
+                    <a href="{{ url_for('admin.testimonials') }}"
+                        class="{% if request.endpoint in ['admin.testimonials', 'admin.create_testimonial', 'admin.edit_testimonial', 'admin.moderate_testimonial'] %}active{% endif %}">
+                        <i data-feather="star"></i> Testimonials
+                    </a>
+
+                    <div class="admin-sidebar-divider"></div>
+                    <div class="admin-sidebar-label">System</div>
+                    <a href="{{ url_for('admin.messages') }}"
+                        class="{% if request.endpoint == 'admin.messages' %}active{% endif %}">
+                        <i data-feather="mail"></i> Messages
+                        {% if unread_messages and unread_messages > 0 %}
+                        <span class="nav-badge">{{ unread_messages }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="{{ url_for('admin.settings') }}"
+                        class="{% if request.endpoint == 'admin.settings' %}active{% endif %}">
+                        <i data-feather="settings"></i> Settings
+                    </a>
+                    <a href="{{ url_for('admin.users') }}"
+                        class="{% if request.endpoint == 'admin.users' %}active{% endif %}">
+                        <i data-feather="users"></i> Users
+                    </a>
+                </nav>
+            </div>
+
+            <div class="admin-sidebar-footer">
+                <a href="{{ url_for('admin.login') }}"
+                    class="{% if request.endpoint == 'admin.login' %}active{% endif %}">
+                    <i data-feather="log-in"></i> Login
+                </a>
+                <a href="{{ url_for('admin.logout') }}">
+                    <i data-feather="log-out"></i> Sign out
+                </a>
+            </div>
+        </aside>
+
+        <!-- Mobile Sidebar -->
+        <nav class="admin-sidebar-mobile" role="navigation" aria-label="Mobile Admin Navigation">
+            <a href="{{ url_for('admin.dashboard') }}"
+                class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                <i data-feather="grid"></i>
+                <span>Home</span>
+            </a>
+            <a href="{{ url_for('admin.projects') }}"
+                class="{% if request.endpoint in ['admin.projects', 'admin.create_project', 'admin.edit_project'] %}active{% endif %}">
+                <i data-feather="layers"></i>
+                <span>Projects</span>
+            </a>
+            <a href="{{ url_for('admin.tags') }}"
+                class="{% if request.endpoint in ['admin.tags', 'admin.edit_tag', 'admin.delete_tag'] %}active{% endif %}">
+                <i data-feather="tag"></i>
+                <span>Tags</span>
+            </a>
+            <a href="{{ url_for('admin.blog_posts') }}"
+                class="{% if request.endpoint in ['admin.blog_posts', 'admin.create_blog_post', 'admin.edit_blog_post', 'admin.blog_comments', 'admin.moderate_blog_comment'] %}active{% endif %}">
+                <i data-feather="file-text"></i>
+                <span>Blog</span>
+            </a>
+            <a href="{{ url_for('admin.testimonials') }}"
+                class="{% if request.endpoint in ['admin.testimonials', 'admin.create_testimonial', 'admin.edit_testimonial', 'admin.moderate_testimonial'] %}active{% endif %}">
+                <i data-feather="star"></i>
+                <span>Quotes</span>
+            </a>
+            <a href="{{ url_for('admin.messages') }}"
+                class="{% if request.endpoint == 'admin.messages' %}active{% endif %}">
+                <i data-feather="mail"></i>
+                <span>Messages</span>
+                {% if unread_messages and unread_messages > 0 %}
+                <span class="nav-badge">{{ unread_messages }}</span>
+                {% endif %}
+            </a>
+            <a href="{{ url_for('admin.settings') }}"
+                class="{% if request.endpoint == 'admin.settings' %}active{% endif %}">
+                <i data-feather="settings"></i>
+                <span>Settings</span>
+            </a>
+            <a href="{{ url_for('admin.login') }}"
+                class="{% if request.endpoint == 'admin.login' %}active{% endif %}">
+                <i data-feather="log-in"></i>
+                <span>Login</span>
+            </a>
+            <a href="{{ url_for('admin.logout') }}">
+                <i data-feather="log-out"></i>
+                <span>Logout</span>
+            </a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            {% block admin_content %}{% block content %}{% endblock %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.feather) feather.replace();
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

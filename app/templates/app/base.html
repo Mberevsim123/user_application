@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ site_name if site_name else 'Portfolio' }}{% endblock %}</title>
+
+    <!-- Meta Tags -->
+    <meta name="description" content="{% block description %}{{ site_description if site_description else 'Professional Portfolio' }}{% endblock %}">
+    <meta name="keywords" content="{% block keywords %}backend developer, software engineer, python, django, fastapi{% endblock %}">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="{% block og_title %}{{ site_name if site_name else 'Portfolio' }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ site_description if site_description else 'Professional Portfolio' }}{% endblock %}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.url }}">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}{{ site_name if site_name else 'Portfolio' }}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}{{ site_description if site_description else 'Professional Portfolio' }}{% endblock %}">
+
+    <!-- Canonical -->
+    <link rel="canonical" href="{{ request.url }}">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+    <style>
+        :root {
+            --ui-bg: #f6f7f9;
+            --ui-surface: #ffffff;
+            --ui-surface-2: #eef2f6;
+            --ui-surface-3: #e7edf3;
+            --ui-text: #101828;
+            --ui-text-2: #475467;
+            --ui-muted: #667085;
+            --ui-border: #d7dee8;
+            --ui-border-strong: #b8c3d1;
+            --ui-primary: #0f766e;
+            --ui-primary-2: #0b5f59;
+            --ui-accent: #1d4ed8;
+            --ui-warm: #a15c18;
+            --ui-success: #15803d;
+            --ui-warning: #b45309;
+            --ui-danger: #b91c1c;
+            --ui-shadow: 0 18px 44px rgba(16, 24, 40, 0.08);
+            --ui-shadow-soft: 0 6px 18px rgba(16, 24, 40, 0.055);
+            --ui-shadow-line: 0 1px 2px rgba(16, 24, 40, 0.05);
+            --ui-radius: 8px;
+            --ui-container: 1160px;
+            --ui-readable: 720px;
+        }
+
+        body.app-site {
+            background: var(--ui-bg);
+            color: var(--ui-text);
+            font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            letter-spacing: 0;
+            font-size: 16px;
+            line-height: 1.65;
+        }
+
+        body.app-site main {
+            min-height: 62vh;
+        }
+
+        body.app-site .container {
+            width: min(var(--ui-container), calc(100% - 40px));
+            margin-inline: auto;
+        }
+
+        body.app-site a {
+            color: inherit;
+            text-underline-offset: 0.18em;
+        }
+
+        body.app-site p {
+            color: var(--ui-text-2);
+            line-height: 1.72;
+        }
+
+        body.app-site :focus-visible {
+            outline: 3px solid rgba(15, 118, 110, 0.28);
+            outline-offset: 3px;
+        }
+
+        body.app-site .btn,
+        body.app-site button.btn,
+        body.app-site .pagination-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            min-height: 42px;
+            border-radius: var(--ui-radius);
+            border: 1px solid transparent;
+            padding: 0.72rem 1rem;
+            font-weight: 760;
+            font-size: 0.92rem;
+            text-decoration: none;
+            box-shadow: var(--ui-shadow-line);
+            transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background 160ms ease, color 160ms ease;
+        }
+
+        body.app-site .btn:hover,
+        body.app-site .pagination-link:hover {
+            transform: translateY(-1px);
+        }
+
+        body.app-site .btn-primary {
+            background: var(--ui-primary);
+            color: #ffffff;
+            box-shadow: 0 10px 22px rgba(15, 118, 110, 0.18);
+        }
+
+        body.app-site .btn-primary:hover {
+            background: var(--ui-primary-2);
+        }
+
+        body.app-site .btn-secondary {
+            background: #ffffff;
+            color: var(--ui-text);
+            border-color: var(--ui-border);
+        }
+
+        body.app-site .btn-secondary:hover {
+            border-color: rgba(15, 118, 110, 0.35);
+            box-shadow: var(--ui-shadow-soft);
+        }
+
+        body.app-site .btn-small {
+            min-height: 36px;
+            padding: 0.52rem 0.82rem;
+            font-size: 0.84rem;
+        }
+
+        body.app-site .btn-large {
+            min-height: 48px;
+            padding-inline: 1.15rem;
+        }
+
+        body.app-site .btn-full {
+            width: 100%;
+        }
+
+        body.app-site .page-header,
+        body.app-site .blog-header,
+        body.app-site .testimonials-header,
+        body.app-site .submit-header,
+        body.app-site .post-hero,
+        body.app-site .project-detail-header {
+            padding: clamp(3.4rem, 7vw, 5.75rem) 0 clamp(2rem, 4.5vw, 3rem);
+        }
+
+        body.app-site .page-header .container,
+        body.app-site .blog-header .container,
+        body.app-site .testimonials-header .container,
+        body.app-site .project-detail-header {
+            position: relative;
+        }
+
+        body.app-site .page-title,
+        body.app-site .blog-header-title,
+        body.app-site .testimonials-header-title,
+        body.app-site .submit-header-title,
+        body.app-site .project-detail-title,
+        body.app-site .post-title,
+        body.app-site .hero-title {
+            max-width: 920px;
+            color: var(--ui-text);
+            font-weight: 820;
+            letter-spacing: 0;
+            line-height: 1.06;
+            font-size: clamp(2.15rem, 5.2vw, 4.5rem);
+            margin: 0 0 1rem;
+        }
+
+        body.app-site .page-subtitle,
+        body.app-site .blog-header-description,
+        body.app-site .testimonials-header-description,
+        body.app-site .submit-header-description,
+        body.app-site .project-detail-summary,
+        body.app-site .hero-description {
+            max-width: 760px;
+            color: var(--ui-text-2);
+            font-size: clamp(1rem, 1.7vw, 1.16rem);
+            line-height: 1.72;
+        }
+
+        body.app-site .section-header {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.4rem;
+        }
+
+        body.app-site .section-title,
+        body.app-site .about-heading,
+        body.app-site .skill-category-title,
+        body.app-site .related-projects-title,
+        body.app-site .comments-heading {
+            color: var(--ui-text);
+            font-size: clamp(1.35rem, 2.5vw, 2.05rem);
+            line-height: 1.18;
+            font-weight: 800;
+            letter-spacing: 0;
+        }
+
+        body.app-site .section-link,
+        body.app-site .project-link,
+        body.app-site .blog-read-more,
+        body.app-site .certification-link {
+            color: var(--ui-primary);
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        body.app-site .hero {
+            padding: clamp(4rem, 8vw, 6rem) 0 clamp(3rem, 7vw, 5rem);
+        }
+
+        body.app-site .hero-grid,
+        body.app-site .about-grid,
+        body.app-site .contact-grid,
+        body.app-site .project-detail-grid,
+        body.app-site .profile-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.85fr);
+            gap: clamp(2rem, 5vw, 4rem);
+            align-items: start;
+        }
+
+        body.app-site .hero-label,
+        body.app-site .blog-header-label,
+        body.app-site .testimonials-header-label,
+        body.app-site .submit-header-label,
+        body.app-site .credibility-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: var(--ui-primary);
+            font-size: 0.76rem;
+            font-weight: 850;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 1rem;
+        }
+
+        body.app-site .label-dot,
+        body.app-site .status-dot {
+            width: 0.55rem;
+            height: 0.55rem;
+            border-radius: 999px;
+            background: var(--ui-success);
+            box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.1);
+        }
+
+        body.app-site .hero-actions,
+        body.app-site .hero-meta,
+        body.app-site .credibility-tags,
+        body.app-site .project-card-tags,
+        body.app-site .tech-tags,
+        body.app-site .tech-stack-list,
+        body.app-site .post-tags,
+        body.app-site .certification-badges,
+        body.app-site .education-summary,
+        body.app-site .experience-summary,
+        body.app-site .profile-skill-tags,
+        body.app-site .blog-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            align-items: center;
+        }
+
+        body.app-site .hero-actions {
+            margin-top: 1.65rem;
+        }
+
+        body.app-site .hero-meta {
+            margin-top: 1.5rem;
+            color: var(--ui-muted);
+            font-size: 0.92rem;
+        }
+
+        body.app-site .hero-visual,
+        body.app-site .profile-card,
+        body.app-site .about-card,
+        body.app-site .contact-form-wrapper,
+        body.app-site .submit-form,
+        body.app-site .sidebar-card {
+            background: rgba(255, 255, 255, 0.88);
+            border: 1px solid rgba(215, 222, 232, 0.95);
+            border-radius: var(--ui-radius);
+            box-shadow: var(--ui-shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        body.app-site .hero-visual {
+            padding: clamp(1rem, 3vw, 1.5rem);
+        }
+
+        body.app-site .hero-avatar,
+        body.app-site .profile-avatar {
+            overflow: hidden;
+            border-radius: var(--ui-radius);
+            background: var(--ui-surface-2);
+        }
+
+        body.app-site .avatar-image,
+        body.app-site .profile-avatar-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            display: block;
+        }
+
+        body.app-site .avatar-placeholder,
+        body.app-site .profile-avatar-placeholder {
+            min-height: 320px;
+            display: grid;
+            place-items: center;
+            color: #ffffff;
+            background: var(--ui-primary);
+        }
+
+        body.app-site .avatar-initials,
+        body.app-site .profile-avatar-initials {
+            font-size: 5rem;
+            font-weight: 800;
+        }
+
+        body.app-site .hero-stats,
+        body.app-site .skills-stats,
+        body.app-site .certification-stats,
+        body.app-site .testimonials-stats,
+        body.app-site .experience-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        body.app-site .stat-item,
+        body.app-site .stat-card,
+        body.app-site .summary-card,
+        body.app-site .stat-block {
+            padding: 1rem;
+            border: 1px solid var(--ui-border);
+            border-radius: var(--ui-radius);
+            background: #ffffff;
+            box-shadow: var(--ui-shadow-soft);
+        }
+
+        body.app-site .stat-number,
+        body.app-site .summary-number,
+        body.app-site .stat-block-number {
+            display: block;
+            color: var(--ui-text);
+            font-size: 1.42rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        body.app-site .stat-label,
+        body.app-site .summary-label,
+        body.app-site .stat-block-label {
+            display: block;
+            color: var(--ui-muted);
+            font-size: 0.82rem;
+            margin-top: 0.35rem;
+        }
+
+        body.app-site .credibility,
+        body.app-site .featured-projects,
+        body.app-site .projects-section,
+        body.app-site .skills-section,
+        body.app-site .about-section,
+        body.app-site .experience-section,
+        body.app-site .education-section,
+        body.app-site .certifications-section,
+        body.app-site .contact-section,
+        body.app-site .tags-section,
+        body.app-site .profile-section {
+            padding: clamp(2.4rem, 5vw, 4.25rem) 0;
+        }
+
+        body.app-site .credibility-tags span,
+        body.app-site .project-tag,
+        body.app-site .tech-tag,
+        body.app-site .tech-stack-item,
+        body.app-site .post-tag,
+        body.app-site .profile-skill-tag,
+        body.app-site .filter-tag,
+        body.app-site .blog-filter-chip,
+        body.app-site .summary-item,
+        body.app-site .badge,
+        body.app-site .tag-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            min-height: 32px;
+            border: 1px solid var(--ui-border);
+            border-radius: var(--ui-radius);
+            background: #ffffff;
+            color: var(--ui-text-2);
+            padding: 0.38rem 0.72rem;
+            font-size: 0.84rem;
+            font-weight: 760;
+            text-decoration: none;
+        }
+
+        body.app-site .filter-tag,
+        body.app-site .blog-filter-chip {
+            cursor: pointer;
+        }
+
+        body.app-site .filter-tag.active,
+        body.app-site .blog-filter-chip.active {
+            background: var(--ui-primary);
+            border-color: var(--ui-primary);
+            color: #ffffff;
+        }
+
+        body.app-site .projects-grid,
+        body.app-site .blog-grid,
+        body.app-site .blog-featured,
+        body.app-site .testimonials-grid,
+        body.app-site .certifications-grid,
+        body.app-site .related-projects-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1.25rem;
+        }
+
+        body.app-site .project-card,
+        body.app-site .blog-card,
+        body.app-site .testimonial-card,
+        body.app-site .certification-card,
+        body.app-site .related-project-card,
+        body.app-site .skill-category,
+        body.app-site .experience-content,
+        body.app-site .education-content,
+        body.app-site .profile-detail-section,
+        body.app-site .contact-method,
+        body.app-site .form-success,
+        body.app-site .tags-cloud {
+            background: var(--ui-surface);
+            border: 1px solid var(--ui-border);
+            border-radius: var(--ui-radius);
+            box-shadow: var(--ui-shadow-soft);
+        }
+
+        body.app-site .project-card,
+        body.app-site .blog-card,
+        body.app-site .testimonial-card,
+        body.app-site .certification-card,
+        body.app-site .related-project-card,
+        body.app-site .skill-category,
+        body.app-site .experience-content,
+        body.app-site .education-content,
+        body.app-site .profile-detail-section,
+        body.app-site .contact-method,
+        body.app-site .contact-form-wrapper,
+        body.app-site .about-card,
+        body.app-site .post-publish-panel,
+        body.app-site .comment-form-panel {
+            box-shadow: var(--ui-shadow-line);
+        }
+
+        body.app-site .project-card,
+        body.app-site .blog-card,
+        body.app-site .testimonial-card,
+        body.app-site .certification-card,
+        body.app-site .related-project-card {
+            overflow: hidden;
+            transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+        }
+
+        body.app-site .project-card:hover,
+        body.app-site .blog-card:hover,
+        body.app-site .testimonial-card:hover,
+        body.app-site .certification-card:hover,
+        body.app-site .related-project-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(15, 118, 110, 0.35);
+            box-shadow: var(--ui-shadow);
+        }
+
+        body.app-site .project-card-image,
+        body.app-site .blog-card-image,
+        body.app-site .project-detail-image,
+        body.app-site .post-hero-image,
+        body.app-site .gallery-item {
+            background: var(--ui-surface-2);
+            overflow: hidden;
+        }
+
+        body.app-site .project-card-image,
+        body.app-site .blog-card-image {
+            aspect-ratio: 16 / 10;
+        }
+
+        body.app-site .project-card-image img,
+        body.app-site .blog-card-image img,
+        body.app-site .project-detail-image img,
+        body.app-site .post-hero-image img,
+        body.app-site .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        body.app-site .project-card-content,
+        body.app-site .blog-card-body,
+        body.app-site .testimonial-card,
+        body.app-site .certification-card,
+        body.app-site .skill-category,
+        body.app-site .about-card,
+        body.app-site .contact-info,
+        body.app-site .contact-form,
+        body.app-site .submit-form,
+        body.app-site .profile-detail-section,
+        body.app-site .sidebar-card {
+            padding: clamp(1rem, 2.4vw, 1.4rem);
+        }
+
+        body.app-site .project-card-title,
+        body.app-site .blog-card-title,
+        body.app-site .testimonial-client-name,
+        body.app-site .certification-name,
+        body.app-site .experience-company,
+        body.app-site .education-institution,
+        body.app-site .profile-name {
+            color: var(--ui-text);
+            font-weight: 780;
+            letter-spacing: 0;
+            line-height: 1.2;
+        }
+
+        body.app-site .project-card-description,
+        body.app-site .blog-card-excerpt,
+        body.app-site .testimonial-content,
+        body.app-site .certification-description,
+        body.app-site .about-text,
+        body.app-site .profile-detail-text,
+        body.app-site .experience-description,
+        body.app-site .education-description {
+            color: var(--ui-text-2);
+            line-height: 1.68;
+        }
+
+        body.app-site .project-badge,
+        body.app-site .blog-card-badge,
+        body.app-site .experience-badge,
+        body.app-site .education-badge,
+        body.app-site .project-detail-status,
+        body.app-site .post-category {
+            border-radius: var(--ui-radius);
+            background: rgba(15, 118, 110, 0.11);
+            color: var(--ui-primary);
+            padding: 0.25rem 0.55rem;
+            font-size: 0.74rem;
+            font-weight: 820;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        body.app-site .meta-icon,
+        body.app-site .method-icon,
+        body.app-site .contact-icon,
+        body.app-site .success-icon,
+        body.app-site .sidebar-links span,
+        body.app-site .submit-success-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            min-height: 28px;
+            border-radius: var(--ui-radius);
+            border: 1px solid rgba(15, 118, 110, 0.18);
+            background: rgba(15, 118, 110, 0.08);
+            color: var(--ui-primary);
+            font-size: 0.72rem;
+            font-weight: 850;
+            letter-spacing: 0.02em;
+        }
+
+        body.app-site .contact-method,
+        body.app-site .profile-contact-item {
+            display: flex;
+            gap: 0.9rem;
+            align-items: center;
+        }
+
+        body.app-site .contact-methods,
+        body.app-site .profile-contact {
+            display: grid;
+            gap: 0.8rem;
+            margin-top: 1.25rem;
+        }
+
+        body.app-site .method-details,
+        body.app-site .profile-contact-item {
+            min-width: 0;
+        }
+
+        body.app-site .method-label,
+        body.app-site .fact-label,
+        body.app-site .detail-label {
+            display: block;
+            color: var(--ui-muted);
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        body.app-site .method-value,
+        body.app-site .contact-value,
+        body.app-site .detail-value {
+            color: var(--ui-text);
+            font-weight: 760;
+            text-decoration: none;
+            word-break: break-word;
+        }
+
+        body.app-site .sidebar-links,
+        body.app-site .sidebar-details,
+        body.app-site .focus-list,
+        body.app-site .facts-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 0.8rem;
+        }
+
+        body.app-site .sidebar-links a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--ui-text);
+            text-decoration: none;
+            font-weight: 800;
+        }
+
+        body.app-site .sidebar-details li,
+        body.app-site .facts-list li,
+        body.app-site .focus-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--ui-border);
+        }
+
+        body.app-site .focus-list li {
+            justify-content: flex-start;
+            color: var(--ui-text-2);
+            font-weight: 700;
+        }
+
+        body.app-site .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.2rem;
+        }
+
+        body.app-site .skill-item {
+            padding: 0.85rem 0;
+            border-bottom: 1px solid var(--ui-border);
+        }
+
+        body.app-site .skill-item:last-child {
+            border-bottom: 0;
+        }
+
+        body.app-site .skill-info,
+        body.app-site .experience-meta,
+        body.app-site .education-meta,
+        body.app-site .project-card-meta,
+        body.app-site .blog-card-meta,
+        body.app-site .certification-meta {
+            color: var(--ui-muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            align-items: center;
+            font-size: 0.86rem;
+        }
+
+        body.app-site .skill-bar {
+            height: 8px;
+            background: var(--ui-surface-2);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 0.6rem;
+        }
+
+        body.app-site .skill-bar-fill {
+            height: 100%;
+            background: var(--ui-primary);
+            border-radius: inherit;
+        }
+
+        body.app-site .skill-percentage {
+            display: none;
+        }
+
+        body.app-site .experience-item,
+        body.app-site .education-item {
+            display: grid;
+            grid-template-columns: 28px minmax(0, 1fr);
+            gap: 1rem;
+        }
+
+        body.app-site .experience-content,
+        body.app-site .education-content {
+            padding: 1.25rem;
+        }
+
+        body.app-site .marker-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: var(--ui-primary);
+            box-shadow: 0 0 0 5px rgba(15, 118, 110, 0.12);
+        }
+
+        body.app-site .marker-line {
+            width: 2px;
+            background: var(--ui-border);
+            flex: 1;
+            margin-top: 0.5rem;
+        }
+
+        body.app-site .form-input,
+        body.app-site .form-control {
+            width: 100%;
+            min-height: 44px;
+            border: 1px solid var(--ui-border);
+            border-radius: var(--ui-radius);
+            background: #ffffff;
+            color: var(--ui-text);
+            padding: 0.72rem 0.88rem;
+            font: inherit;
+            transition: border-color 160ms ease, box-shadow 160ms ease;
+        }
+
+        body.app-site .form-input:focus,
+        body.app-site .form-control:focus {
+            outline: none;
+            border-color: var(--ui-primary);
+            box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12);
+        }
+
+        body.app-site .form-label {
+            display: block;
+            color: var(--ui-text);
+            font-weight: 760;
+            font-size: 0.88rem;
+            margin-bottom: 0.42rem;
+        }
+
+        body.app-site .form-error,
+        body.app-site .required {
+            color: var(--ui-danger);
+        }
+
+        body.app-site .post-body,
+        body.app-site .project-detail-content,
+        body.app-site .about-content {
+            max-width: var(--ui-readable);
+        }
+
+        body.app-site .post-body {
+            font-size: 1.03rem;
+            line-height: 1.82;
+        }
+
+        body.app-site .post-body h2,
+        body.app-site .project-detail-section h2 {
+            margin-top: 2.1rem;
+            margin-bottom: 0.75rem;
+            color: var(--ui-text);
+            font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+            line-height: 1.2;
+            font-weight: 800;
+        }
+
+        body.app-site .post-body h3 {
+            margin-top: 1.6rem;
+            margin-bottom: 0.6rem;
+            color: var(--ui-text);
+            font-size: clamp(1.12rem, 2vw, 1.35rem);
+            line-height: 1.25;
+            font-weight: 780;
+        }
+
+        body.app-site .post-body p,
+        body.app-site .project-detail-section p,
+        body.app-site .about-text {
+            max-width: var(--ui-readable);
+        }
+
+        body.app-site .post-body pre,
+        body.app-site .post-body blockquote {
+            max-width: 100%;
+        }
+
+        body.app-site .section-eyebrow {
+            color: var(--ui-primary);
+            font-size: 0.76rem;
+            font-weight: 850;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin: 0 0 0.75rem;
+        }
+
+        body.app-site .form-group {
+            margin-bottom: 1rem;
+        }
+
+        body.app-site textarea.form-input,
+        body.app-site textarea.form-control {
+            min-height: 140px;
+            resize: vertical;
+        }
+
+        body.app-site .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--ui-muted);
+            padding: 3rem 1rem;
+        }
+
+        body.app-site .flash-messages {
+            position: fixed;
+            top: 84px;
+            right: 20px;
+            z-index: 1000;
+            display: grid;
+            gap: 0.75rem;
+            width: min(420px, calc(100vw - 40px));
+        }
+
+        body.app-site .flash-message {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-radius: var(--ui-radius);
+            border: 1px solid var(--ui-border);
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: var(--ui-shadow);
+            padding: 0.9rem 1rem;
+            color: var(--ui-text);
+        }
+
+        body.app-site .flash-close {
+            margin-left: auto;
+            border: 0;
+            background: transparent;
+            color: var(--ui-muted);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 980px) {
+            body.app-site .hero-grid,
+            body.app-site .about-grid,
+            body.app-site .contact-grid,
+            body.app-site .project-detail-grid,
+            body.app-site .profile-grid,
+            body.app-site .skills-grid {
+                grid-template-columns: 1fr;
+            }
+
+            body.app-site .projects-grid,
+            body.app-site .blog-grid,
+            body.app-site .blog-featured,
+            body.app-site .testimonials-grid,
+            body.app-site .certifications-grid,
+            body.app-site .related-projects-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            body.app-site .container {
+                width: min(100% - 28px, var(--ui-container));
+            }
+
+            body.app-site .projects-grid,
+            body.app-site .blog-grid,
+            body.app-site .blog-featured,
+            body.app-site .testimonials-grid,
+            body.app-site .certifications-grid,
+            body.app-site .related-projects-grid,
+            body.app-site .hero-stats,
+            body.app-site .skills-stats,
+            body.app-site .certification-stats,
+            body.app-site .testimonials-stats,
+            body.app-site .experience-summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            body.app-site .section-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="app-site">
+    <!-- Navigation -->
+    {% include 'app/components/navbar.html' %}
+
+    <!-- Flash Messages -->
+    {% include 'app/components/flash_messages.html' %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    {% include 'app/components/footer.html' %}
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
