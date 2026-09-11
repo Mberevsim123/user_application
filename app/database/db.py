@@ -46,6 +46,12 @@ class DatabaseManager:
         app.config['SQLALCHEMY_POOL_RECYCLE'] = settings.DATABASE.DATABASE_POOL_RECYCLE
         app.config['SQLALCHEMY_ECHO'] = settings.DATABASE.DATABASE_ECHO
         app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+        if settings.DATABASE.DATABASE_URL.startswith("postgresql://"):
+            app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+                'connect_args': {
+                    'connect_timeout': settings.DATABASE.DATABASE_CONNECT_TIMEOUT
+                }
+            }
 
         db.init_app(app)
         self._setup_event_listeners()

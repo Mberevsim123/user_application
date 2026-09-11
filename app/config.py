@@ -53,6 +53,7 @@ class DatabaseSettings(EnvSettings):
     DATABASE_POOL_RECYCLE: int = 3600
     DATABASE_ECHO: bool = False
     DATABASE_QUERY_TIMEOUT: int = 30
+    DATABASE_CONNECT_TIMEOUT: int = 10
 
     @field_validator("DATABASE_URL")
     @classmethod
