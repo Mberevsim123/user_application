@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
 
-from flask import render_template, request, current_app, abort, Blueprint, redirect, send_file, url_for
+from flask import render_template, request, current_app, abort, Blueprint, redirect, send_file, send_from_directory, url_for
 from markupsafe import Markup
 from app.database.db import db
 from app.services.profile_service import ProfileService
@@ -19,6 +19,7 @@ from app.services.blog_service import BlogPostService, BlogCommentService
 from app.services.testimonial_service import TestimonialService
 
 from app.utils.helpers import get_client_ip, get_user_agent
+from app.utils.upload import resolve_upload_folder
 from app.utils.formatting import render_markdown_content
 from app.utils.email import EmailManager
 
@@ -26,13 +27,42 @@ from app.utils.email import EmailManager
 app_bp = Blueprint('app', __name__, template_folder='templates')
 
 
+def _media_url_prefix():
+    return current_app.config.get('MEDIA_URL', '/media').strip('/') or 'media'
+
+
+def _media_public_url(relative_path):
+    normalized_path = str(relative_path).replace('\\', '/')
+    return f"/{_media_url_prefix()}/{normalized_path}"
+
+
 def _public_media_url(value):
     if not value:
         return None
-    if value.startswith(('http://', 'https://', '/static/')):
+    if value.startswith(('http://', 'https://', f"/{_media_url_prefix()}/")):
         return value
 
     normalized = value.lstrip('/')
+    media_prefix = f"{_media_url_prefix()}/"
+    if normalized.startswith(media_prefix):
+        return '/' + normalized
+
+    upload_root = Path(resolve_upload_folder()).resolve()
+    static_upload_marker = 'static/uploads/'
+    if static_upload_marker in normalized:
+        return _media_public_url(normalized.split(static_upload_marker, 1)[1])
+
+    upload_marker = 'uploads/'
+    if upload_marker in normalized:
+        return _media_public_url(normalized.split(upload_marker, 1)[1])
+
+    raw_path = Path(value)
+    if raw_path.is_absolute():
+        try:
+            return _media_public_url(raw_path.resolve().relative_to(upload_root))
+        except ValueError:
+            return value
+
     static_marker = 'static/'
     if static_marker in normalized:
         return '/' + normalized[normalized.index(static_marker):]
@@ -47,28 +77,43 @@ def _local_media_path(value):
     app_root = Path(current_app.root_path).resolve()
     project_root = app_root.parent
     static_root = Path(current_app.static_folder).resolve()
+    upload_root = Path(resolve_upload_folder()).resolve()
     raw_value = value.split('?', 1)[0].split('#', 1)[0]
     candidates = []
 
     raw_path = Path(raw_value)
-    is_public_static_url = raw_value.startswith(('/static/', '/app/static/'))
-    if raw_path.is_absolute() and not is_public_static_url:
+    media_prefix = f"/{_media_url_prefix()}/"
+    is_public_url = raw_value.startswith(('/static/', '/app/static/', media_prefix))
+    if raw_path.is_absolute() and not is_public_url:
         candidates.append(raw_path)
     else:
         normalized = raw_value.lstrip('/')
-        if normalized.startswith('static/'):
+        media_normalized = f"{_media_url_prefix()}/"
+        if normalized.startswith(media_normalized):
+            candidates.append(upload_root / normalized.removeprefix(media_normalized))
+        elif normalized.startswith('static/uploads/'):
+            candidates.append(upload_root / normalized.removeprefix('static/uploads/'))
+            candidates.append(static_root / normalized.removeprefix('static/'))
+            candidates.append(project_root / normalized)
+        elif normalized.startswith('static/'):
             candidates.append(static_root / normalized.removeprefix('static/'))
             candidates.append(project_root / normalized)
         elif normalized.startswith('app/static/'):
+            static_upload_marker = 'app/static/uploads/'
+            if normalized.startswith(static_upload_marker):
+                candidates.append(upload_root / normalized.removeprefix(static_upload_marker))
             candidates.append(project_root / normalized)
         else:
+            candidates.append(upload_root / normalized)
             candidates.append(project_root / normalized)
             candidates.append(static_root / normalized)
 
     for candidate in candidates:
         resolved = candidate.resolve()
         if resolved.is_file() and (
-            resolved.is_relative_to(project_root) or resolved.is_relative_to(static_root)
+            resolved.is_relative_to(upload_root) or
+            resolved.is_relative_to(project_root) or
+            resolved.is_relative_to(static_root)
         ):
             return resolved
 
@@ -116,6 +161,16 @@ def _docx_preview_html(path):
             blocks.append(f"<p>{html.escape(text)}</p>")
 
     return Markup('\n'.join(blocks))
+
+
+@app_bp.route('/media/<path:filename>')
+def media_file(filename):
+    upload_root = Path(resolve_upload_folder()).resolve()
+    requested_path = (upload_root / filename).resolve()
+    if not requested_path.is_file() or not requested_path.is_relative_to(upload_root):
+        abort(404)
+
+    return send_from_directory(upload_root, filename)
 
 
 def _resume_context(profile, *, include_preview=False):

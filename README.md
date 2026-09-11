@@ -150,13 +150,19 @@ Public routes:
 
 PDF files are embedded in the review page. DOCX files are parsed server-side and rendered as readable text in the review page, with download preserved for the original file.
 
-Uploaded files are stored under:
+Uploaded files are stored under the configured upload root:
 
 ```text
-app/static/uploads
+UPLOAD_FOLDER=app/static/uploads
 ```
 
-For production deployments, this directory must be persistent.
+New uploads are served through:
+
+```text
+MEDIA_URL=/media
+```
+
+For Render production deployments, point `UPLOAD_FOLDER` at a persistent disk mount, for example `/var/data/uploads`. Without a persistent disk or external object storage, files uploaded through the admin UI can be lost on deploys or service restarts.
 
 ## Environment Variables
 
@@ -183,6 +189,8 @@ JWT_SECRET_KEY=<different-strong-random-secret>
 DATABASE_URL=postgresql://user:password@host:5432/portfolio
 SESSION_COOKIE_SECURE=True
 SITE_URL=https://your-domain.com
+UPLOAD_FOLDER=/var/data/uploads
+MEDIA_URL=/media
 ```
 
 ## Deployment

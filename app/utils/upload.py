@@ -8,11 +8,68 @@ import logging
 from app.config import settings
 
 
+UPLOAD_SUBDIRECTORIES = [
+    '',
+    'images',
+    'images/projects',
+    'images/profile',
+    'images/logos',
+    'images/blog',
+    'images/testimonials',
+    'images/certifications',
+    'documents',
+    'temp',
+    'thumbnails',
+]
+
+
+def resolve_upload_folder(upload_folder: str = None) -> str:
+    """Resolve the configured upload folder to an absolute filesystem path."""
+    configured_folder = upload_folder or settings.UPLOAD.UPLOAD_FOLDER
+    if os.path.isabs(configured_folder):
+        return configured_folder
+
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+    return os.path.join(project_root, configured_folder)
+
+
+def ensure_upload_directories(upload_folder: str = None) -> str:
+    """Create the upload root and known media subdirectories."""
+    root = resolve_upload_folder(upload_folder)
+    for subdirectory in UPLOAD_SUBDIRECTORIES:
+        os.makedirs(os.path.join(root, subdirectory), exist_ok=True)
+    return root
+
+
+def media_url_for_path(file_path: str) -> str:
+    """Build the public media URL for a saved upload path."""
+    if not file_path:
+        return ''
+
+    upload_root = os.path.abspath(resolve_upload_folder())
+    absolute_path = os.path.abspath(file_path)
+    try:
+        relative_path = os.path.relpath(absolute_path, upload_root)
+    except ValueError:
+        relative_path = os.path.basename(file_path)
+
+    if relative_path.startswith('..'):
+        normalized = absolute_path.replace(os.sep, '/').lstrip('/')
+        static_marker = 'static/uploads/'
+        if static_marker in normalized:
+            relative_path = normalized.split(static_marker, 1)[1]
+        else:
+            relative_path = os.path.basename(file_path)
+
+    media_url = settings.UPLOAD.MEDIA_URL.strip() or '/media'
+    return f"/{media_url.strip('/')}/{relative_path.replace(os.sep, '/')}"
+
+
 class UploadManager:
     """Manage file uploads with security and optimization"""
 
     def __init__(self):
-        self.upload_folder = self._resolve_upload_folder(settings.UPLOAD.UPLOAD_FOLDER)
+        self.upload_folder = resolve_upload_folder(settings.UPLOAD.UPLOAD_FOLDER)
         self.allowed_extensions = settings.UPLOAD.ALLOWED_EXTENSIONS
         self.allowed_mime_types = settings.UPLOAD.ALLOWED_MIME_TYPES
         self.max_size = settings.UPLOAD.MAX_CONTENT_LENGTH
@@ -22,27 +79,11 @@ class UploadManager:
 
     @staticmethod
     def _resolve_upload_folder(upload_folder: str) -> str:
-        if os.path.isabs(upload_folder):
-            return upload_folder
-
-        project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-        return os.path.join(project_root, upload_folder)
+        return resolve_upload_folder(upload_folder)
 
     def _create_directories(self):
         """Create necessary upload directories"""
-        directories = [
-            self.upload_folder,
-            os.path.join(self.upload_folder, 'images'),
-            os.path.join(self.upload_folder, 'images', 'projects'),
-            os.path.join(self.upload_folder, 'images', 'profile'),
-            os.path.join(self.upload_folder, 'images', 'logos'),
-            os.path.join(self.upload_folder, 'documents'),
-            os.path.join(self.upload_folder, 'temp'),
-            os.path.join(self.upload_folder, 'thumbnails')
-        ]
-
-        for directory in directories:
-            os.makedirs(directory, exist_ok=True)
+        ensure_upload_directories(self.upload_folder)
 
     def upload_file(self, file: FileStorage, subfolder: str = '',
                     generate_unique_name: bool = True,
@@ -130,13 +171,7 @@ class UploadManager:
 
     def get_file_url(self, file_path: str) -> str:
         """Get public URL for a file"""
-        if not file_path:
-            return ''
-        normalized = file_path.replace(os.sep, '/').lstrip('/')
-        static_marker = 'static/'
-        if static_marker in normalized:
-            return '/' + normalized[normalized.index(static_marker):]
-        return '/' + normalized
+        return media_url_for_path(file_path)
 
     def get_file_size(self, file_path: str) -> int:
         """Get file size in bytes"""

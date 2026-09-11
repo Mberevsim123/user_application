@@ -109,6 +109,7 @@ class RateLimitSettings(EnvSettings):
 class UploadSettings(EnvSettings):
     """File upload configuration"""
     UPLOAD_FOLDER: str = "app/static/uploads"
+    MEDIA_URL: str = "/media"
     MAX_CONTENT_LENGTH: int = 16 * 1024 * 1024
     ALLOWED_EXTENSIONS: List[str] = ["png", "jpg", "jpeg", "gif", "webp", "svg"]
     DOCUMENT_ALLOWED_EXTENSIONS: List[str] = ["pdf", "docx"]

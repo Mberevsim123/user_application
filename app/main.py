@@ -27,6 +27,7 @@ from app.config import settings
 from app.database.db import db, db_manager
 from app.core.exceptions import BaseAppException, handle_exception
 from app.utils.helpers import get_client_ip, get_user_agent
+from app.utils.upload import ensure_upload_directories
 from app.utils.seo import seo_manager
 
 
@@ -123,12 +124,16 @@ def create_app(config_object=None) -> Flask:
     app.config['WTF_CSRF_ENABLED'] = settings.SECURITY.CSRF_ENABLED
     app.config['WTF_CSRF_TIME_LIMIT'] = settings.SECURITY.CSRF_TIME_LIMIT
     app.config['MAX_CONTENT_LENGTH'] = settings.UPLOAD.MAX_CONTENT_LENGTH
+    app.config['MEDIA_URL'] = settings.UPLOAD.MEDIA_URL
 
     # Proxy fix for reverse proxy setups
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
     # Initialize extensions
     initialize_extensions(app)
+
+    # Ensure media storage exists before serving requests.
+    ensure_upload_directories()
 
     # Register blueprints
     register_blueprints(app)
