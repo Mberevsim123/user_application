@@ -6,7 +6,7 @@ import os
 import multiprocessing
 
 # Server socket
-bind = os.getenv('GUNICORN_BIND', '0.0.0.0:5000')
+bind = os.getenv('GUNICORN_BIND', f"0.0.0.0:{os.getenv('PORT', '5000')}")
 backlog = 2048
 
 # Worker processes
@@ -44,8 +44,9 @@ tmp_upload_dir = None
 keyfile = os.getenv('GUNICORN_KEY_FILE', None)
 certfile = os.getenv('GUNICORN_CERT_FILE', None)
 
-# Preload application
-preload_app = True
+# Keep worker startup isolated. This small Flask portfolio does not need
+# copy-on-write preload behavior.
+preload_app = False
 
 # Reload on code changes (development)
 reload = os.getenv('GUNICORN_RELOAD', 'false').lower() == 'true'
@@ -57,31 +58,6 @@ raw_env = []
 # StatsD integration
 statsd_host = os.getenv('STATSD_HOST', None)
 statsd_prefix = os.getenv('STATSD_PREFIX', None)
-
-
-# ============================================================================
-# Post-fork hook for database connection pooling
-# ============================================================================
-
-def post_fork(server, worker):
-    """
-    Called just after a worker has been forked.
-    Useful for re-establishing database connections.
-    """
-    server.log.info("Worker forked: %s", worker.pid)
-
-    # Re-initialize database connections per worker
-    try:
-        from sqlalchemy import text
-        from app.database.db import db_manager
-        # Close any existing connections
-        db_manager.db.session.remove()
-        # Test connection
-        with db_manager.session_scope() as session:
-            session.execute(text('SELECT 1'))
-        server.log.info("Database connection re-established for worker %s", worker.pid)
-    except Exception as e:
-        server.log.error(f"Failed to re-establish database connection: {e}")
 
 
 # ============================================================================

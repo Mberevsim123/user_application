@@ -1,0 +1,63 @@
+services:
+  - type: web
+    name: flask-portfolio
+    runtime: python
+    plan: free
+
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: bash scripts/start.sh
+
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: checksPass
+
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+
+      - key: ENVIRONMENT
+        value: production
+
+      - key: DEBUG
+        value: "False"
+
+      - key: SECRET_KEY
+        generateValue: true
+
+      - key: JWT_SECRET_KEY
+        generateValue: true
+
+      - key: DATABASE_URL
+        sync: false
+
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+
+      - key: SITE_URL
+        sync: false
+
+      - key: DOMAIN
+        sync: false
+
+      - key: CORS_ORIGINS
+        sync: false
+
+      - key: MAIL_USERNAME
+        sync: false
+
+      - key: MAIL_PASSWORD
+        sync: false
+
+      - key: MAIL_DEFAULT_SENDER
+        sync: false
+
+      - key: LOG_FILE
+        value: ""
+
+      - key: GUNICORN_WORKERS
+        value: "2"
+
+      - key: GUNICORN_THREADS
+        value: "2"
+
+      - key: GUNICORN_WORKER_CLASS
+        value: gthread

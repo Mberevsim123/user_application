@@ -1,7 +1,18 @@
-from typing import Optional, List
-from pydantic import Field
+from typing import Optional, List, Any
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings
 from functools import lru_cache
+
+
+def parse_bool(value: Any) -> Any:
+    """Accept common bool aliases used in local and hosted env files."""
+    if isinstance(value, str):
+        normalized = value.strip().lower()
+        if normalized in {"release", "prod", "production", "false", "0", "no", "off"}:
+            return False
+        if normalized in {"dev", "development", "true", "1", "yes", "on"}:
+            return True
+    return value
 
 
 class EnvSettings(BaseSettings):
@@ -27,6 +38,11 @@ class SecuritySettings(EnvSettings):
     CSRF_ENABLED: bool = True
     CSRF_TIME_LIMIT: int = 3600
 
+    @field_validator("SESSION_COOKIE_SECURE", "SESSION_COOKIE_HTTPONLY", "CSRF_ENABLED", mode="before")
+    @classmethod
+    def coerce_security_bool(cls, value: Any) -> Any:
+        return parse_bool(value)
+
 
 class DatabaseSettings(EnvSettings):
     """Database-specific settings"""
@@ -37,6 +53,14 @@ class DatabaseSettings(EnvSettings):
     DATABASE_POOL_RECYCLE: int = 3600
     DATABASE_ECHO: bool = False
     DATABASE_QUERY_TIMEOUT: int = 30
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        """Normalize legacy Postgres URLs commonly supplied by hosting providers."""
+        if value.startswith("postgres://"):
+            return value.replace("postgres://", "postgresql://", 1)
+        return value
 
 
 class CacheSettings(EnvSettings):
@@ -61,6 +85,11 @@ class EmailSettings(EnvSettings):
     MAIL_MAX_EMAILS: int = 50
     MAIL_ASYNC: bool = True
 
+    @field_validator("MAIL_USE_TLS", "MAIL_USE_SSL", "MAIL_ASYNC", mode="before")
+    @classmethod
+    def coerce_email_bool(cls, value: Any) -> Any:
+        return parse_bool(value)
+
 
 class RateLimitSettings(EnvSettings):
     """Rate limiting configuration"""
@@ -69,6 +98,11 @@ class RateLimitSettings(EnvSettings):
     RATELIMIT_STRATEGY: str = "fixed-window"
     RATELIMIT_HEADERS_ENABLED: bool = True
     RATELIMIT_SWALLOW_ERRORS: bool = False
+
+    @field_validator("RATELIMIT_HEADERS_ENABLED", "RATELIMIT_SWALLOW_ERRORS", mode="before")
+    @classmethod
+    def coerce_rate_limit_bool(cls, value: Any) -> Any:
+        return parse_bool(value)
 
 
 class UploadSettings(EnvSettings):
@@ -126,6 +160,7 @@ class Settings(BaseSettings):
     TESTING: bool = False
     ENVIRONMENT: str = "development"
     DOMAIN: str = "localhost"
+    CORS_ORIGINS: List[str] = []
 
     SECURITY: SecuritySettings = Field(default_factory=SecuritySettings)
     DATABASE: DatabaseSettings = Field(default_factory=DatabaseSettings)
@@ -135,6 +170,44 @@ class Settings(BaseSettings):
     UPLOAD: UploadSettings = Field(default_factory=UploadSettings)
     SEO: SEOSettings = Field(default_factory=SEOSettings)
     LOGGING: LoggingSettings = Field(default_factory=LoggingSettings)
+
+    @field_validator("DEBUG", "TESTING", mode="before")
+    @classmethod
+    def coerce_settings_bool(cls, value: Any) -> Any:
+        return parse_bool(value)
+
+    @model_validator(mode="after")
+    def validate_production_settings(self):
+        """Fail fast when production is missing critical deployment settings."""
+        if self.ENVIRONMENT.lower() != "production":
+            return self
+
+        insecure_secret_values = {
+            "dev-change-me",
+            "dev-jwt-change-me",
+            "dev-change-me-portfolio-secret-key",
+            "dev-change-me-portfolio-jwt-secret-key",
+            "change-me-to-a-long-random-secret",
+            "change-me-to-a-different-long-random-secret",
+        }
+        missing = []
+
+        if not self.SECURITY.SECRET_KEY or self.SECURITY.SECRET_KEY in insecure_secret_values:
+            missing.append("SECRET_KEY")
+        if not self.SECURITY.JWT_SECRET_KEY or self.SECURITY.JWT_SECRET_KEY in insecure_secret_values:
+            missing.append("JWT_SECRET_KEY")
+        if not self.DATABASE.DATABASE_URL or not self.DATABASE.DATABASE_URL.startswith("postgresql://"):
+            missing.append("DATABASE_URL")
+        if self.DEBUG:
+            missing.append("DEBUG=False")
+
+        if missing:
+            raise ValueError(
+                "Invalid production configuration. Set secure values for: "
+                + ", ".join(missing)
+            )
+
+        return self
 
     class Config:
         env_file = ".env"

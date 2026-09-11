@@ -19,7 +19,7 @@ A production-ready Flask portfolio application for a software engineer or techni
 
 ## Tech Stack
 
-- Python 3
+- Python 3.11.9
 - Flask
 - Flask-SQLAlchemy
 - Flask-Migrate / Alembic
@@ -60,10 +60,10 @@ python -m venv .venv
 . .venv/bin/activate
 ```
 
-2. Install dependencies.
+2. Install development dependencies.
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
 3. Create a local `.env` file from the safe example.
@@ -86,7 +86,7 @@ SITE_URL=http://localhost:5000
 5. Run database migrations.
 
 ```bash
-flask --app wsgi:app db upgrade
+flask --app wsgi:app db -d app/migrations upgrade
 ```
 
 6. Create an admin user.
@@ -189,7 +189,61 @@ SITE_URL=https://your-domain.com
 
 See [DEPLOYMENT.md](DEPLOYMENT.md) for the deployment checklist.
 
-Production command:
+### Render Deployment
+
+This repository is prepared for Render's native Python runtime. Do not select Docker for this service.
+
+Render build command:
+
+```bash
+pip install --upgrade pip && pip install -r requirements.txt
+```
+
+Render start command:
+
+```bash
+bash scripts/start.sh
+```
+
+The startup script runs:
+
+```bash
+flask db -d app/migrations upgrade
+exec gunicorn -c app/gunicorn.conf.py wsgi:app
+```
+
+Health check path:
+
+```text
+/api/v1/health
+```
+
+Required Render environment variables:
+
+```env
+PYTHON_VERSION=3.11.9
+ENVIRONMENT=production
+DEBUG=False
+SECRET_KEY=<generated-or-strong-random-secret>
+JWT_SECRET_KEY=<generated-or-strong-random-secret>
+DATABASE_URL=<render-postgres-external-or-internal-url>
+SESSION_COOKIE_SECURE=True
+SITE_URL=https://your-domain.com
+DOMAIN=your-domain.com
+CORS_ORIGINS=["https://your-domain.com"]
+```
+
+Optional email settings:
+
+```env
+MAIL_USERNAME=
+MAIL_PASSWORD=
+MAIL_DEFAULT_SENDER=noreply@your-domain.com
+```
+
+`render.yaml` configures the web service only and expects `DATABASE_URL` to be supplied manually. You may create a Render Postgres database in the dashboard and paste its connection string into the web service. Creating a free Render Postgres database in a Blueprint starts its limited lifetime immediately, so this repo avoids provisioning it automatically.
+
+Production Gunicorn target:
 
 ```bash
 gunicorn -c app/gunicorn.conf.py wsgi:app
@@ -209,16 +263,18 @@ Local development uses SQLite by default:
 DATABASE_URL=sqlite:///portfolio.db
 ```
 
-Production should use PostgreSQL or another managed database:
+Production must use PostgreSQL:
 
 ```env
 DATABASE_URL=postgresql://user:password@host:5432/portfolio
 ```
 
+Legacy `postgres://` URLs are normalized to `postgresql://` at configuration load time for SQLAlchemy compatibility.
+
 Run migrations:
 
 ```bash
-flask --app wsgi:app db upgrade
+flask --app wsgi:app db -d app/migrations upgrade
 ```
 
 ## Security Notes

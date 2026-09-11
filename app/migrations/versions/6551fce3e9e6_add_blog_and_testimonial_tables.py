@@ -1,7 +1,7 @@
 """add blog and testimonial tables
 
 Revision ID: 6551fce3e9e6
-Revises: 
+Revises: 20260911_0001
 Create Date: 2026-09-05 11:32:27.878708
 
 """
@@ -11,7 +11,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision = '6551fce3e9e6'
-down_revision = None
+down_revision = '20260911_0001'
 branch_labels = None
 depends_on = None
 

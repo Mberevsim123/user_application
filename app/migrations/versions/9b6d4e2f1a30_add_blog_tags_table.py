@@ -16,6 +16,11 @@ depends_on = None
 
 
 def upgrade():
+    bind = op.get_bind()
+    inspector = sa.inspect(bind)
+    if 'blog_tags' in inspector.get_table_names():
+        return
+
     op.create_table(
         'blog_tags',
         sa.Column('blog_post_id', sa.Integer(), nullable=False),
@@ -30,6 +35,11 @@ def upgrade():
 
 
 def downgrade():
+    bind = op.get_bind()
+    inspector = sa.inspect(bind)
+    if 'blog_tags' not in inspector.get_table_names():
+        return
+
     with op.batch_alter_table('blog_tags', schema=None) as batch_op:
         batch_op.drop_index('idx_blog_tags_tag')
         batch_op.drop_index('idx_blog_tags_blog_post')

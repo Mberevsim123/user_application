@@ -22,3 +22,4 @@ app/.flaskenv
 .mypy_cache/
 .coverage
 htmlcov/
+*.log

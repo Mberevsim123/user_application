@@ -51,30 +51,26 @@ def setup_logging(app: Flask) -> None:
     for handler in root_logger.handlers[:]:
         root_logger.removeHandler(handler)
 
-    # File handler with rotation
-    file_handler = RotatingFileHandler(
-        settings.LOGGING.LOG_FILE,
-        maxBytes=settings.LOGGING.LOG_MAX_BYTES,
-        backupCount=settings.LOGGING.LOG_BACKUP_COUNT
-    )
-    file_handler.setLevel(log_level)
-    file_formatter = logging.Formatter(
+    formatter = logging.Formatter(
         settings.LOGGING.LOG_FORMAT,
         settings.LOGGING.LOG_DATE_FORMAT
     )
-    file_handler.setFormatter(file_formatter)
-    root_logger.addHandler(file_handler)
 
-    # Console handler for development
-    if settings.DEBUG:
-        console_handler = logging.StreamHandler(sys.stdout)
-        console_handler.setLevel(logging.DEBUG)
-        console_formatter = logging.Formatter(
-            '%(asctime)s %(levelname)s: %(message)s',
-            '%Y-%m-%d %H:%M:%S'
+    # Console logging is always enabled so Render can collect app logs.
+    console_handler = logging.StreamHandler(sys.stdout)
+    console_handler.setLevel(log_level)
+    console_handler.setFormatter(formatter)
+    root_logger.addHandler(console_handler)
+
+    if settings.LOGGING.LOG_FILE:
+        file_handler = RotatingFileHandler(
+            settings.LOGGING.LOG_FILE,
+            maxBytes=settings.LOGGING.LOG_MAX_BYTES,
+            backupCount=settings.LOGGING.LOG_BACKUP_COUNT
         )
-        console_handler.setFormatter(console_formatter)
-        root_logger.addHandler(console_handler)
+        file_handler.setLevel(log_level)
+        file_handler.setFormatter(formatter)
+        root_logger.addHandler(file_handler)
 
     # Set SQLAlchemy logging
     if settings.DATABASE.DATABASE_ECHO:
@@ -162,14 +158,18 @@ def initialize_extensions(app: Flask) -> None:
     db_manager.init_app(app)
 
     # Migrations
-    Migrate(app, db)
+    Migrate(app, db, directory='app/migrations')
+
+    cors_origins = settings.CORS_ORIGINS
+    if not cors_origins:
+        cors_origins = [str(settings.SEO.SITE_URL)] if settings.ENVIRONMENT == "production" else "*"
 
     # CORS
     CORS(
         app,
         resources={
             r"/api/*": {
-                "origins": "*",
+                "origins": cors_origins,
                 "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
                 "allow_headers": ["Content-Type", "Authorization"]
             }
