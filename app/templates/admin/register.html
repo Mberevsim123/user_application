@@ -1,0 +1,142 @@
+{% extends 'admin/base_admin.html' %}
+
+{% block title %}Admin Register · {{ site_name }}{% endblock %}
+
+{% block content %}
+<div class="admin-login-page">
+    <div class="container">
+        <div class="admin-login-container">
+            <div class="admin-login-card">
+                <div class="admin-login-header">
+                    <div class="admin-login-logo">
+                        <span class="logo-text">{{ site_name }}</span>
+                        <span class="logo-dot"></span>
+                    </div>
+                    <h1 class="admin-login-title">Create Admin</h1>
+                    <p class="admin-login-subtitle">Set up the first admin account</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('admin.register') }}" class="admin-login-form" novalidate>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+
+                    <div class="form-group">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" id="username" name="username" class="form-input"
+                               placeholder="Choose a username" required autofocus>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" id="email" name="email" class="form-input"
+                               placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" id="password" name="password" class="form-input"
+                               placeholder="Create a password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm_password" class="form-label">Confirm Password</label>
+                        <input type="password" id="confirm_password" name="confirm_password" class="form-input"
+                               placeholder="Confirm your password" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large btn-full">
+                        Create Account
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                            <circle cx="8.5" cy="7" r="4"/>
+                            <line x1="20" y1="8" x2="20" y2="14"/>
+                            <line x1="23" y1="11" x2="17" y2="11"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="admin-login-footer">
+                    <p class="admin-login-help">
+                        Already have an admin account? <a href="{{ url_for('admin.login') }}">Sign in</a>
+                    </p>
+                    <p class="admin-login-version">v{{ admin_version|default('1.0.0') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-login-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-primary);
+        padding: var(--spacing-lg);
+    }
+
+    .admin-login-container {
+        width: 100%;
+        max-width: 420px;
+    }
+
+    .admin-login-card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-color);
+        border-radius: var(--border-radius-lg);
+        padding: var(--spacing-2xl);
+    }
+
+    .admin-login-header {
+        text-align: center;
+        margin-bottom: var(--spacing-xl);
+    }
+
+    .admin-login-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        font-size: var(--font-size-xl);
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: var(--spacing-md);
+    }
+
+    .admin-login-title {
+        font-size: var(--font-size-2xl);
+        font-weight: 700;
+        margin-bottom: var(--spacing-xs);
+    }
+
+    .admin-login-subtitle {
+        color: var(--text-secondary);
+        font-size: var(--font-size-base);
+    }
+
+    .admin-login-form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spacing-lg);
+    }
+
+    .admin-login-footer {
+        margin-top: var(--spacing-xl);
+        text-align: center;
+        padding-top: var(--spacing-lg);
+        border-top: 1px solid var(--border-color);
+    }
+
+    .admin-login-help {
+        font-size: var(--font-size-sm);
+        color: var(--text-muted);
+    }
+
+    .admin-login-version {
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
+        margin-top: var(--spacing-sm);
+    }
+</style>
+{% endblock %}

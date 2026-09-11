@@ -41,8 +41,8 @@ def admin_context_processor():
 @admin_bp.before_request
 def before_request():
     """Validate admin session before each request"""
-    # Skip validation for login page
-    if request.endpoint == 'admin.login':
+    # Skip validation for public admin auth pages
+    if request.endpoint in ('admin.login', 'admin.register'):
         return
     
     # Check if user is authenticated for admin routes

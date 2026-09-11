@@ -397,6 +397,10 @@
                     class="{% if request.endpoint == 'admin.login' %}active{% endif %}">
                     <i data-feather="log-in"></i> Login
                 </a>
+                <a href="{{ url_for('admin.register') }}"
+                    class="{% if request.endpoint == 'admin.register' %}active{% endif %}">
+                    <i data-feather="user-plus"></i> Register
+                </a>
                 <a href="{{ url_for('admin.logout') }}">
                     <i data-feather="log-out"></i> Sign out
                 </a>
@@ -447,6 +451,11 @@
                 class="{% if request.endpoint == 'admin.login' %}active{% endif %}">
                 <i data-feather="log-in"></i>
                 <span>Login</span>
+            </a>
+            <a href="{{ url_for('admin.register') }}"
+                class="{% if request.endpoint == 'admin.register' %}active{% endif %}">
+                <i data-feather="user-plus"></i>
+                <span>Register</span>
             </a>
             <a href="{{ url_for('admin.logout') }}">
                 <i data-feather="log-out"></i>

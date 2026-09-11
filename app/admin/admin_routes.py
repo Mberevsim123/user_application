@@ -229,6 +229,45 @@ def login() -> Any:
     return render_template("admin/login.html")
 
 
+@admin_bp.route("/register", methods=["GET", "POST"])
+def register() -> Any:
+    """Create the first admin account, then close public registration."""
+    if session.get("user_id"):
+        return redirect(url_for("admin.dashboard"))
+
+    admin_exists = db.session.query(User.id).filter(User.is_admin.is_(True)).first() is not None
+    if admin_exists:
+        SessionHelper.flash_error("Admin registration is closed. Please sign in.")
+        return redirect(url_for("admin.login"))
+
+    if request.method == "POST":
+        username = _form_str("username")
+        email = _form_str("email")
+        password = _form_str("password")
+        confirm_password = _form_str("confirm_password")
+
+        if not username or not email or not password:
+            SessionHelper.flash_error("Username, email, and password are required")
+            return render_template("admin/register.html")
+        if password != confirm_password:
+            SessionHelper.flash_error("Passwords do not match")
+            return render_template("admin/register.html")
+
+        try:
+            user = AdminService.create_admin(db.session, username, email, password)
+            session["user_id"] = user.id
+            session["username"] = user.username
+            session["is_admin"] = user.is_admin
+            session["login_time"] = datetime.utcnow().isoformat()
+            SessionHelper.flash_success("Admin account created successfully")
+            return redirect(url_for("admin.dashboard"))
+        except Exception as exc:
+            db.session.rollback()
+            SessionHelper.flash_error(str(exc))
+
+    return render_template("admin/register.html")
+
+
 @admin_bp.route("/logout")
 def logout() -> Any:
     """Admin logout."""
