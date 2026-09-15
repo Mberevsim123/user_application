@@ -1,156 +1,175 @@
 {% extends 'app/base.html' %}
 
-{% block title %}{{ site_name if site_name else profile.full_name if profile else 'Portfolio' }} · Software Engineering Solutions{% endblock %}
+{% block title %}Software Engineering Portfolio · Full-Stack Applications & Systems{% endblock %}
+
+{% block description %}Software engineering portfolio featuring full-stack applications, APIs, business systems, data
+platforms, and modern product development.{% endblock %}
 
 {% block content %}
-<section class="home-hero" aria-label="Software engineering solutions">
-    <div class="home-slider" data-home-slider>
-        <div class="home-slide home-slide-python active" style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg');"></div>
-        <div class="home-slide" style="--slide-image: url('https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=1800&q=88');"></div>
-        <div class="home-slide" style="--slide-image: url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1800&q=88');"></div>
-        <div class="home-slide" style="--slide-image: url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1800&q=88');"></div>
-        <div class="home-slide" style="--slide-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1800&q=88');"></div>
-        <div class="home-slide" style="--slide-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1800&q=88');"></div>
-        <div class="home-slide" style="--slide-image: url('https://images.unsplash.com/photo-1535223289827-42f1e9919769?auto=format&fit=crop&w=1800&q=88');"></div>
-        <div class="home-slide" style="--slide-image: url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1800&q=88');"></div>
+<section class="home-hero" aria-labelledby="home-title">
+    <div class="home-slider" data-home-slider aria-hidden="true">
+        <div class="home-slide active"
+            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg'); --slide-accent: #3776ab;">
+            <span class="home-slide-name">Python</span>
+        </div>
+        <div class="home-slide"
+            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg'); --slide-accent: #009688;">
+            <span class="home-slide-name">FastAPI</span>
+        </div>
+        <div class="home-slide"
+            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/django/django-plain.svg'); --slide-accent: #0c4b33;">
+            <span class="home-slide-name">Django</span>
+        </div>
+        <div class="home-slide"
+            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg'); --slide-accent: #336791;">
+            <span class="home-slide-name">PostgreSQL</span>
+        </div>
+        <div class="home-slide"
+            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg'); --slide-accent: #dc382d;">
+            <span class="home-slide-name">Redis</span>
+        </div>
+        <div class="home-slide"
+            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg'); --slide-accent: #2496ed;">
+            <span class="home-slide-name">Docker</span>
+        </div>
+        <div class="home-slide"
+            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg'); --slide-accent: #3178c6;">
+            <span class="home-slide-name">TypeScript</span>
+        </div>
+        <div class="home-slide"
+            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg'); --slide-accent: #61dafb;">
+            <span class="home-slide-name">React</span>
+        </div>
 
-        <div class="home-slider-controls" aria-label="Technology image slides">
-            <button type="button" class="active" aria-label="Show Python development slide"></button>
-            <button type="button" aria-label="Show AI future slide"></button>
-            <button type="button" aria-label="Show API platform slide"></button>
-            <button type="button" aria-label="Show cloud infrastructure slide"></button>
-            <button type="button" aria-label="Show AI-ready systems slide"></button>
-            <button type="button" aria-label="Show global connectivity slide"></button>
-            <button type="button" aria-label="Show product interfaces slide"></button>
-            <button type="button" aria-label="Show team delivery slide"></button>
+        <div class="home-slider-controls" aria-hidden="true">
+            <button type="button" class="active" tabindex="-1"></button>
+            <button type="button" tabindex="-1"></button>
+            <button type="button" tabindex="-1"></button>
+            <button type="button" tabindex="-1"></button>
+            <button type="button" tabindex="-1"></button>
+            <button type="button" tabindex="-1"></button>
+            <button type="button" tabindex="-1"></button>
+            <button type="button" tabindex="-1"></button>
         </div>
     </div>
 
     <div class="container home-hero-grid">
         <div class="home-hero-copy">
-            <p class="home-kicker">Backend Systems · APIs · Cloud Products</p>
-            <h1 class="home-title">Build faster digital products with engineering that can scale.</h1>
+            <p class="home-kicker home-kicker-light">Software Engineering Portfolio</p>
+            <h1 class="home-title" id="home-title">
+                Building complete digital products from interface to infrastructure.
+            </h1>
             <p class="home-lead">
-                {{ profile.headline if profile else 'Production-ready software engineering for modern teams, startups, and growing businesses.' }}
+                Full-stack application development with strong backend engineering, modern frontend delivery,
+                dependable data systems, and production-focused architecture.
             </p>
             <p class="home-support">
-                I design and ship secure APIs, reliable data workflows, cloud-ready backends, and product features that stay maintainable after launch.
+                Explore practical software products built across APIs, databases, business workflows,
+                responsive web interfaces, integrations, automation, and cloud-ready application foundations.
             </p>
 
             <div class="home-actions">
-                <a href="{{ url_for('app.projects') }}" class="btn btn-primary btn-large">Explore Work</a>
-                <a href="{{ url_for('app.contact') }}" class="btn btn-secondary btn-large">Start a Project</a>
+                <a href="{{ url_for('app.projects') }}" class="btn btn-primary btn-large">Explore Projects</a>
+                <a href="{{ url_for('app.about') }}" class="btn home-btn-ghost btn-large">View Professional Profile</a>
             </div>
 
-            <div class="home-proof">
-                <div>
-                    <strong>{{ projects|length if projects else 0 }}</strong>
-                    <span>Featured builds</span>
-                </div>
-                <div>
-                    <strong>{{ skills|length if skills else 0 }}</strong>
-                    <span>Core technologies</span>
-                </div>
-                <div>
-                    <strong>{{ experience.duration_years if experience and experience.duration_years else '1+' }}</strong>
-                    <span>Years building</span>
-                </div>
-            </div>
+            <p class="home-availability">
+                End-to-end engineering across backend systems, frontend experiences, data layers, integrations,
+                and product delivery.
+            </p>
         </div>
     </div>
 </section>
 
-<section class="home-ad-strip" aria-label="Engineering services">
+<section class="home-focus" aria-labelledby="focus-title">
     <div class="container">
-        <div class="home-ad-grid">
-            <article>
-                <span>01</span>
-                <h2>Launch Backend Products</h2>
-                <p>Authentication, dashboards, APIs, admin panels, payments, and database-backed workflows.</p>
-            </article>
-            <article>
-                <span>02</span>
-                <h2>Modernize Existing Systems</h2>
-                <p>Refactor slow routes, improve data models, clean templates, and stabilize production behavior.</p>
-            </article>
-            <article>
-                <span>03</span>
-                <h2>Automate Operations</h2>
-                <p>Turn repetitive business processes into reliable services, scheduled jobs, and integrations.</p>
-            </article>
+        <div class="home-section-intro">
+            <p class="home-kicker">Engineering Scope</p>
+            <h2 class="home-section-title" id="focus-title">Full-stack systems built around real product needs.</h2>
+            <p class="home-section-copy">
+                The work spans the complete application lifecycle—from user-facing interfaces and product workflows
+                to APIs, databases, background services, integrations, and deployment-ready architecture.
+            </p>
         </div>
-    </div>
-</section>
 
-<section class="home-tech-trends" aria-label="Technology focus">
-    <div class="container home-section-grid">
-        <div>
-            <p class="home-kicker">Technology Trend Stack</p>
-            <h2 class="home-section-title">Practical tools for teams that need speed and stability.</h2>
-        </div>
-        <div class="home-tech-cloud">
-            {% if skills %}
-                {% for skill in skills[:12] %}
-                    <span>{{ skill.name }}</span>
-                {% endfor %}
-            {% else %}
-                <span>Python</span>
-                <span>Flask</span>
-                <span>FastAPI</span>
-                <span>PostgreSQL</span>
-                <span>Redis</span>
-                <span>Docker</span>
-                <span>Cloud</span>
-                <span>AI Automation</span>
-                <span>REST APIs</span>
-                <span>SQLAlchemy</span>
-            {% endif %}
+        <div class="home-focus-grid">
+            <article class="home-focus-card">
+                <span class="home-card-index">01</span>
+                <h3>Application Engineering</h3>
+                <p>Responsive interfaces, product workflows, dashboards, forms, authentication flows,
+                    and maintainable frontend-backend integration.</p>
+            </article>
+            <article class="home-focus-card">
+                <span class="home-card-index">02</span>
+                <h3>Backend & Data Systems</h3>
+                <p>APIs, domain logic, relational databases, caching, background jobs, authorization,
+                    data integrity, and reliable service architecture.</p>
+            </article>
+            <article class="home-focus-card">
+                <span class="home-card-index">03</span>
+                <h3>Integrations & Delivery</h3>
+                <p>External services, automation, asynchronous workflows, AI-assisted features,
+                    testing, deployment foundations, and production-oriented delivery.</p>
+            </article>
         </div>
     </div>
 </section>
 
 {% if projects %}
-<section class="home-featured-work" aria-label="Featured projects">
+<section class="home-featured-work" aria-labelledby="work-title">
     <div class="container">
         <div class="home-section-header">
             <div>
-                <p class="home-kicker">Selected Work</p>
-                <h2 class="home-section-title">Recent solutions and product builds.</h2>
+                <p class="home-kicker">Featured Projects</p>
+                <h2 class="home-section-title" id="work-title">Selected products built across the full application
+                    stack.</h2>
+                <p class="home-section-copy">A selection of work demonstrating product thinking, interface development,
+                    API design, data modeling, integrations, and end-to-end implementation.</p>
             </div>
-            <a href="{{ url_for('app.projects') }}" class="section-link">View all projects</a>
+            <a href="{{ url_for('app.projects') }}" class="section-link">View all projects →</a>
         </div>
 
         <div class="home-project-grid">
             {% for project in projects[:3] %}
-                <article class="home-project">
-                    <a href="{{ url_for('app.project_detail', slug=project.slug) }}">
-                        <div class="home-project-image">
-                            {% if project.featured_image_url %}
-                                <img src="{{ project.featured_image_url }}" alt="{{ project.title }}" loading="lazy">
-                            {% else %}
-                                <img src="https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&w=900&q=80" alt="{{ project.title }}" loading="lazy">
-                            {% endif %}
+            <article class="home-project">
+                <a href="{{ url_for('app.project_detail', slug=project.slug) }}"
+                    aria-label="View {{ project.title }} project">
+                    <div class="home-project-image">
+                        {% if project.featured_image_url %}
+                        <img src="{{ project.featured_image_url }}" alt="{{ project.title }}" loading="lazy">
+                        {% else %}
+                        <div class="home-project-placeholder" aria-hidden="true">
+                            <span>{{ project.title[:1]|upper }}</span>
                         </div>
-                        <div class="home-project-body">
-                            <span>{{ project.status|title }}</span>
-                            <h3>{{ project.title }}</h3>
-                            <p>{{ project.summary }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="home-project-body">
+                        <div class="home-project-meta">
+                            <span class="home-project-status">{{ project.status|title }}</span>
+                            <span class="home-project-arrow">↗</span>
                         </div>
-                    </a>
-                </article>
+                        <h3>{{ project.title }}</h3>
+                        <p>{{ project.summary }}</p>
+                    </div>
+                </a>
+            </article>
             {% endfor %}
         </div>
     </div>
 </section>
 {% endif %}
 
-<section class="home-cta" aria-label="Start a project">
+
+<section class="home-cta" aria-labelledby="home-cta-title">
     <div class="container home-cta-inner">
         <div>
-            <p class="home-kicker">Ready For Production</p>
-            <h2 class="home-section-title">Let us turn your idea into a reliable digital product.</h2>
+            <p class="home-kicker">Opportunities & Collaboration</p>
+            <h2 class="home-section-title" id="home-cta-title">Looking for an engineer who can contribute across the
+                product stack?</h2>
+            <p>Explore the projects or get in touch about software engineering roles, product development,
+                and technical collaboration.</p>
         </div>
-        <a href="{{ url_for('app.contact') }}" class="btn btn-primary btn-large">Contact Now</a>
+        <a href="{{ url_for('app.contact') }}" class="btn btn-primary btn-large">Get in Touch</a>
     </div>
 </section>
 {% endblock %}
@@ -159,133 +178,38 @@
 <style>
     .home-hero {
         position: relative;
-        overflow: hidden;
         min-height: min(760px, calc(100vh - 72px));
         display: grid;
-        align-items: center;
-        padding: clamp(4rem, 8vw, 6.5rem) 0 clamp(2.75rem, 6vw, 4.5rem);
+        place-items: center;
+        overflow: hidden;
+        padding: clamp(5.5rem, 10vw, 8rem) 0 clamp(4.5rem, 8vw, 6rem);
         background: #07111f;
         isolation: isolate;
     }
 
+    .home-hero::before,
     .home-hero::after {
         content: "";
         position: absolute;
         inset: 0;
-        z-index: 1;
-        background:
-            radial-gradient(circle at center, rgba(3, 7, 18, 0.3) 0%, rgba(3, 7, 18, 0.56) 54%, rgba(3, 7, 18, 0.72) 100%),
-            linear-gradient(180deg, rgba(3, 7, 18, 0.24) 0%, rgba(3, 7, 18, 0.64) 100%);
         pointer-events: none;
     }
 
-    .home-hero-grid {
-        position: relative;
-        z-index: 2;
-        display: grid;
-        grid-template-columns: minmax(0, 820px);
-        align-items: center;
-        justify-content: center;
-        justify-items: center;
-        gap: clamp(2rem, 5vw, 5rem);
+    .home-hero::before {
+        z-index: 1;
+        background:
+            linear-gradient(180deg, rgba(3, 7, 18, .80) 0%, rgba(3, 7, 18, .72) 48%, rgba(3, 7, 18, .88) 100%),
+            radial-gradient(circle at 50% 45%, rgba(15, 118, 110, .12), transparent 38%);
     }
 
-    .home-hero-copy {
-        max-width: 820px;
-        text-align: center;
-    }
-
-    .home-kicker {
-        margin: 0 0 0.85rem;
-        color: #8de4d8;
-        font-size: 0.78rem;
-        font-weight: 720;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-    }
-
-    .home-title,
-    .home-section-title {
-        margin: 0;
-        color: var(--ui-text);
-        font-weight: 720;
-        letter-spacing: 0;
-        line-height: 1.06;
-    }
-
-    .home-hero .home-title,
-    .home-hero .home-lead {
-        color: #ffffff;
-        text-shadow: 0 2px 22px rgba(0, 0, 0, 0.28);
-    }
-
-    .home-title {
-        max-width: 800px;
-        font-size: clamp(2.35rem, 5vw, 4.35rem);
-    }
-
-    .home-lead {
-        max-width: 680px;
-        margin: 1.25rem 0 0;
-        color: var(--ui-text);
-        font-size: clamp(1.05rem, 1.8vw, 1.24rem);
-        line-height: 1.7;
-        font-weight: 520;
-    }
-
-    .home-support {
-        max-width: 660px;
-        margin: 0.75rem 0 0;
-        color: rgba(255, 255, 255, 0.82);
-        line-height: 1.72;
-        font-size: 1rem;
-        margin-inline: auto;
-    }
-
-    .home-actions,
-    .home-proof,
-    .home-slider-controls,
-    .home-tech-cloud {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.85rem;
-    }
-
-    .home-actions {
-        margin-top: 1.65rem;
-        justify-content: center;
-    }
-
-    .home-proof {
-        margin-top: 1.75rem;
-        justify-content: center;
-    }
-
-    .home-proof div {
-        min-width: 128px;
-        padding: 0.85rem 1rem;
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        border-radius: var(--ui-radius);
-        background: rgba(255, 255, 255, 0.1);
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
-        backdrop-filter: blur(14px);
-    }
-
-    .home-proof strong,
-    .home-proof span {
-        display: block;
-    }
-
-    .home-proof strong {
-        color: #ffffff;
-        font-size: 1.35rem;
-        font-weight: 700;
-    }
-
-    .home-proof span {
-        color: rgba(255, 255, 255, 0.74);
-        font-size: 0.82rem;
-        font-weight: 560;
+    .home-hero::after {
+        z-index: 1;
+        background:
+            linear-gradient(rgba(255, 255, 255, .018) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, .018) 1px, transparent 1px);
+        background-size: 56px 56px;
+        -webkit-mask-image: radial-gradient(circle at center, #000 18%, transparent 72%);
+        mask-image: radial-gradient(circle at center, #000 18%, transparent 72%);
     }
 
     .home-slider {
@@ -293,157 +217,288 @@
         inset: 0;
         z-index: 0;
         overflow: hidden;
-        min-height: 100%;
-        border-radius: 0;
-        border: 0;
         background: #07111f;
-        box-shadow: none;
-        isolation: isolate;
     }
 
     .home-slide {
+        --slide-accent: #0f766e;
         position: absolute;
         inset: 0;
         opacity: 0;
-        background-image: var(--slide-image);
-        background-position: center;
-        background-size: cover;
-        transform: scale(1.08);
-        transition: opacity 1600ms ease, transform 9500ms ease;
-        will-change: opacity, transform;
+        background: linear-gradient(145deg, #07111f 0%, #0b1727 55%, #0d1b2d 100%);
+        transition: opacity 900ms ease;
     }
 
-    .home-slide-python {
-        background-color: #101827;
-        background-position: center;
+    .home-slide::before {
+        content: "";
+        position: absolute;
+        width: min(42vw, 470px);
+        aspect-ratio: 1;
+        right: clamp(3%, 8vw, 11%);
+        top: 50%;
+        transform: translateY(-50%) scale(.94);
+        background-image: var(--slide-image);
         background-repeat: no-repeat;
-        background-size: clamp(220px, 34vw, 430px);
+        background-position: center;
+        background-size: contain;
+        filter: drop-shadow(0 22px 48px rgba(0, 0, 0, .24)) brightness(1.05);
+        opacity: .72;
+        transition: transform 7s ease, opacity 900ms ease;
     }
 
     .home-slide.active {
         opacity: 1;
-        transform: scale(1);
         z-index: 1;
     }
 
-    .home-slide::after {
-        content: "";
+    .home-slide.active::before {
+        transform: translateY(-50%) scale(1);
+        opacity: .88;
+    }
+
+    .home-slide-name {
         position: absolute;
-        inset: 0;
-        background: linear-gradient(180deg, rgba(3, 7, 18, 0.05), rgba(3, 7, 18, 0.24));
+        right: clamp(3%, 8vw, 11%);
+        bottom: clamp(4rem, 8vw, 6rem);
+        color: rgba(255, 255, 255, .5);
+        font-size: clamp(1rem, 2vw, 1.55rem);
+        font-weight: 750;
+        letter-spacing: .12em;
+        text-transform: uppercase;
     }
 
     .home-slider-controls {
         position: absolute;
-        z-index: 3;
+        z-index: 4;
         left: 50%;
+        bottom: 1.35rem;
         transform: translateX(-50%);
-        bottom: clamp(1rem, 4vw, 2rem);
-        max-width: min(260px, calc(100% - 2rem));
-        justify-content: center;
+        display: flex;
+        gap: .45rem;
     }
 
     .home-slider-controls button {
-        width: 34px;
-        height: 8px;
+        width: 22px;
+        height: 3px;
+        padding: 0;
         border: 0;
-        border-radius: 99px;
-        background: rgba(255, 255, 255, 0.45);
-        cursor: pointer;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .22);
     }
 
     .home-slider-controls button.active {
-        width: 48px;
-        background: #ffffff;
+        width: 38px;
+        background: rgba(255, 255, 255, .85);
     }
 
-    .home-ad-strip,
-    .home-tech-trends,
+    .home-hero-grid {
+        position: relative;
+        z-index: 3;
+        display: block;
+    }
+
+    .home-hero-copy {
+        width: min(780px, 100%);
+        margin-inline: auto;
+        text-align: center;
+    }
+
+    .home-kicker {
+        margin: 0 0 .85rem;
+        color: var(--ui-primary);
+        font-size: .74rem;
+        font-weight: 850;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+    }
+
+    .home-kicker-light {
+        color: #8de4d8;
+    }
+
+    .home-title,
+    .home-section-title {
+        margin: 0;
+        color: var(--ui-text);
+        line-height: 1.08;
+        letter-spacing: -.025em;
+        text-wrap: balance;
+    }
+
+    .home-title {
+        max-width: 760px;
+        margin-inline: auto;
+        color: #fff;
+        font-size: clamp(2.6rem, 6vw, 4.8rem);
+        font-weight: 760;
+        text-shadow: 0 10px 34px rgba(0, 0, 0, .24);
+    }
+
+    .home-lead {
+        max-width: 690px;
+        margin: 1.25rem auto 0;
+        color: rgba(255, 255, 255, .94);
+        font-size: clamp(1.02rem, 1.7vw, 1.2rem);
+        line-height: 1.65;
+        font-weight: 520;
+    }
+
+    .home-support {
+        max-width: 650px;
+        margin: .9rem auto 0;
+        color: rgba(255, 255, 255, .70);
+        font-size: .95rem;
+        line-height: 1.75;
+    }
+
+    .home-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: .8rem;
+        margin-top: 1.8rem;
+    }
+
+    .home-btn-ghost {
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, .22);
+        background: rgba(255, 255, 255, .07);
+        box-shadow: none;
+        backdrop-filter: blur(12px);
+    }
+
+    .home-btn-ghost:hover {
+        color: #fff;
+        border-color: rgba(255, 255, 255, .4);
+        background: rgba(255, 255, 255, .12);
+    }
+
+    .home-availability {
+        max-width: 620px;
+        margin: 1.45rem auto 0;
+        color: rgba(255, 255, 255, .64);
+        font-size: .78rem;
+        line-height: 1.65;
+        font-weight: 520;
+    }
+
+    .home-focus,
     .home-featured-work,
     .home-cta {
-        padding: clamp(2.6rem, 5vw, 4.25rem) 0;
+        padding: clamp(4.5rem, 8vw, 7rem) 0;
     }
 
-    .home-ad-grid {
+    .home-focus {
+        background: var(--ui-bg);
+    }
+
+    .home-featured-work {
+        background: var(--ui-surface);
+    }
+
+    .home-section-intro,
+    .home-section-header {
+        width: min(760px, 100%);
+        margin-inline: auto;
+        text-align: center;
+    }
+
+    .home-section-intro {
+        margin-bottom: 2.25rem;
+    }
+
+    .home-section-header {
+        display: block;
+        margin-bottom: 2.25rem;
+    }
+
+    .home-section-title {
+        max-width: 760px;
+        margin-inline: auto;
+        font-size: clamp(2rem, 4vw, 3.15rem);
+        font-weight: 780;
+    }
+
+    .home-section-copy {
+        max-width: 680px;
+        margin: .95rem auto 0;
+        color: var(--ui-text-2);
+        font-size: .98rem;
+        line-height: 1.8;
+    }
+
+    .home-section-header .section-link {
+        display: inline-flex;
+        margin-top: 1rem;
+    }
+
+    .home-focus-grid {
+        width: min(980px, 100%);
+        margin-inline: auto;
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1rem;
     }
 
-    .home-ad-grid article,
+    .home-focus-card,
     .home-project,
     .home-cta-inner {
         border: 1px solid var(--ui-border);
         border-radius: var(--ui-radius);
-        background: #ffffff;
+        background: var(--ui-surface);
         box-shadow: var(--ui-shadow-line);
     }
 
-    .home-ad-grid article {
-        padding: clamp(1rem, 2vw, 1.4rem);
+    .home-focus-card {
+        min-height: 230px;
+        padding: clamp(1.35rem, 2.7vw, 1.8rem);
+        text-align: center;
     }
 
-    .home-ad-grid span {
-        color: var(--ui-warm);
-        font-weight: 820;
-        font-size: 0.82rem;
+    .home-card-index {
+        display: inline-flex;
+        margin-bottom: 1.6rem;
+        color: var(--ui-primary);
+        font-size: .72rem;
+        font-weight: 900;
+        letter-spacing: .1em;
     }
 
-    .home-ad-grid h2 {
-        margin: 0.65rem 0 0.55rem;
+    .home-focus-card h3 {
+        margin: 0 0 .7rem;
         color: var(--ui-text);
-        font-size: 1.05rem;
+        font-size: 1.08rem;
+        line-height: 1.3;
     }
 
-    .home-ad-grid p {
+    .home-focus-card p {
         margin: 0;
         color: var(--ui-text-2);
-        line-height: 1.7;
-    }
-
-    .home-tech-trends {
-        background: var(--ui-surface);
-    }
-
-    .home-section-grid,
-    .home-section-header,
-    .home-cta-inner {
-        display: grid;
-        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-        gap: clamp(1.5rem, 4vw, 4rem);
-        align-items: start;
-    }
-
-    .home-section-title {
-        font-size: clamp(1.8rem, 3.4vw, 2.85rem);
-    }
-
-    .home-section-header {
-        align-items: end;
-        margin-bottom: 1.5rem;
-    }
-
-    .home-tech-cloud span {
-        padding: 0.75rem 0.95rem;
-        border: 1px solid var(--ui-border);
-        border-radius: var(--ui-radius);
-        background: #ffffff;
-        color: var(--ui-text-2);
-        font-weight: 760;
-        box-shadow: var(--ui-shadow-line);
+        font-size: .93rem;
+        line-height: 1.75;
     }
 
     .home-project-grid {
+        width: min(1040px, 100%);
+        margin-inline: auto;
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.15rem;
     }
 
     .home-project {
         overflow: hidden;
+        text-align: left;
+        transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
     }
 
-    .home-project a {
+    .home-project:hover {
+        transform: translateY(-4px);
+        border-color: rgba(15, 118, 110, .32);
+        box-shadow: var(--ui-shadow-line);
+    }
+
+    .home-project>a {
         display: block;
         height: 100%;
         color: inherit;
@@ -459,92 +514,185 @@
     .home-project-image img {
         width: 100%;
         height: 100%;
+        display: block;
         object-fit: cover;
-        transition: transform 240ms ease;
+        transition: transform 260ms ease;
     }
 
-    .home-project:hover img {
-        transform: scale(1.045);
+    .home-project:hover .home-project-image img {
+        transform: scale(1.03);
+    }
+
+    .home-project-placeholder {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        place-items: center;
+        background:
+            radial-gradient(circle at 30% 20%, rgba(15, 118, 110, .18), transparent 32%),
+            linear-gradient(145deg, #0b1727, #13273d);
+    }
+
+    .home-project-placeholder span {
+        color: rgba(255, 255, 255, .9);
+        font-size: clamp(3rem, 7vw, 5rem);
+        font-weight: 850;
     }
 
     .home-project-body {
-        padding: 1rem;
+        padding: 1.15rem;
     }
 
-    .home-project-body span {
+    .home-project-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .home-project-status {
         color: var(--ui-primary);
-        font-size: 0.78rem;
+        font-size: .7rem;
         font-weight: 900;
         text-transform: uppercase;
+        letter-spacing: .075em;
+    }
+
+    .home-project-arrow {
+        color: var(--ui-muted);
     }
 
     .home-project-body h3 {
-        margin: 0.5rem 0;
+        margin: .55rem 0 .6rem;
         color: var(--ui-text);
-        font-size: 1.05rem;
+        font-size: 1.08rem;
+        line-height: 1.3;
     }
 
     .home-project-body p {
         margin: 0;
         color: var(--ui-text-2);
-        line-height: 1.65;
+        font-size: .92rem;
+        line-height: 1.7;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .home-cta {
+        background: var(--ui-bg);
     }
 
     .home-cta-inner {
+        width: min(860px, 100%);
+        margin-inline: auto;
+        display: flex;
+        flex-direction: column;
         align-items: center;
-        padding: clamp(1.4rem, 4vw, 2.2rem);
-        background: #ffffff;
+        gap: 1.4rem;
+        padding: clamp(2rem, 5vw, 3.2rem);
+        text-align: center;
     }
 
-    .home-cta-inner .btn {
-        justify-self: end;
+    .home-cta-inner .home-section-title {
+        max-width: 720px;
+    }
+
+    .home-cta-inner p:not(.home-kicker) {
+        max-width: 620px;
+        margin: .8rem auto 0;
+        color: var(--ui-text-2);
+        line-height: 1.75;
     }
 
     @media (max-width: 980px) {
-        .home-hero-grid,
-        .home-section-grid,
-        .home-section-header,
-        .home-cta-inner {
-            grid-template-columns: 1fr;
+        .home-slide::before {
+            width: min(52vw, 400px);
+            right: -8%;
+            opacity: .5;
         }
 
-        .home-slider {
-            min-height: 420px;
+        .home-slide-name {
+            display: none;
         }
 
-        .home-ad-grid,
+        .home-focus-grid,
         .home-project-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        .home-cta-inner .btn {
-            justify-self: start;
+        .home-focus-card:last-child,
+        .home-project:last-child {
+            grid-column: 1 / -1;
+            width: min(100%, 500px);
+            justify-self: center;
         }
     }
 
-    @media (max-width: 560px) {
-        .home-slider {
-            min-height: 360px;
+    @media (max-width: 640px) {
+        .home-hero {
+            min-height: 690px;
+            padding: 4.75rem 0 4.25rem;
         }
 
-        .home-proof {
+        .home-hero::before {
+            background:
+                linear-gradient(180deg, rgba(3, 7, 18, .88) 0%, rgba(3, 7, 18, .78) 56%, rgba(3, 7, 18, .92) 100%),
+                radial-gradient(circle at 50% 30%, rgba(15, 118, 110, .14), transparent 32%);
+        }
+
+        .home-title {
+            font-size: clamp(2.25rem, 11vw, 3.2rem);
+        }
+
+        .home-lead {
+            font-size: .98rem;
+        }
+
+        .home-support {
+            font-size: .88rem;
+        }
+
+        .home-actions {
             display: grid;
             grid-template-columns: 1fr;
         }
 
-        .home-proof div {
-            min-width: 0;
+        .home-actions .btn {
+            width: 100%;
+        }
+
+        .home-slide::before {
+            width: 72vw;
+            right: -28%;
+            top: 32%;
+            opacity: .34;
+        }
+
+        .home-focus-grid,
+        .home-project-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .home-focus-card:last-child,
+        .home-project:last-child {
+            grid-column: auto;
+            width: 100%;
+        }
+
+        .home-focus-card {
+            min-height: 0;
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .home-slide {
-            transition: opacity 300ms ease;
-            transform: none;
-        }
 
-        .home-slide.active {
-            transform: none;
+        .home-slide,
+        .home-slide::before,
+        .home-project,
+        .home-project-image img {
+            transition: none !important;
         }
     }
 </style>
@@ -560,27 +708,32 @@
         const buttons = Array.from(slider.querySelectorAll('.home-slider-controls button'));
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let index = 0;
-        let timer;
+        let timer = null;
 
         function showSlide(nextIndex) {
             index = nextIndex;
-            slides.forEach((slide, slideIndex) => slide.classList.toggle('active', slideIndex === index));
-            buttons.forEach((button, buttonIndex) => button.classList.toggle('active', buttonIndex === index));
+            slides.forEach((slide, slideIndex) => {
+                slide.classList.toggle('active', slideIndex === index);
+            });
+            buttons.forEach((button, buttonIndex) => {
+                button.classList.toggle('active', buttonIndex === index);
+            });
         }
 
         function startSlider() {
-            if (reduceMotion) return;
+            if (reduceMotion || slides.length < 2) return;
+            window.clearInterval(timer);
             timer = window.setInterval(function () {
                 showSlide((index + 1) % slides.length);
-            }, 8500);
+            }, 6500);
         }
 
-        buttons.forEach((button, buttonIndex) => {
-            button.addEventListener('click', function () {
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
                 window.clearInterval(timer);
-                showSlide(buttonIndex);
+            } else {
                 startSlider();
-            });
+            }
         });
 
         startSlider();

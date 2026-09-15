@@ -1,50 +1,48 @@
 {% extends 'app/base.html' %}
 
-{% block title %}About · {{ profile.full_name if profile else site_name if site_name else 'Portfolio' }}{% endblock %}
+{% block title %}About · {{ profile.full_name if profile else site_name if site_name else 'Software Engineer' }}{%
+endblock %}
 
 {% block content %}
-{% set avatar_src = profile_image_url if profile_image_url else none %}
+{% set avatar_src = profile_image_url if profile_image_url else profile.avatar_url if profile and profile.avatar_url
+else none %}
 {% set has_resume = profile and profile.resume_url %}
 <section class="page-header about-hero">
     <div class="container about-hero-grid">
         <div class="about-hero-copy">
-            <p class="section-eyebrow">About</p>
-            <h1 class="page-title">{{ profile.full_name if profile else 'Professional Profile' }}</h1>
-            <p class="page-subtitle">{{ profile.headline if profile else 'Backend engineer building reliable digital products.' }}</p>
+            <h1 class="page-title">{{ profile.full_name if profile else 'Software Engineer' }}</h1>
+            <p class="page-subtitle">
+                {{ profile.headline if profile else 'Software Engineer | Backend Engineering | Full-Stack Applications |
+                AI Integration' }}
+            </p>
+            <p class="about-hero-intro">
+                I build complete software products across modern interfaces, APIs, data systems, integrations,
+                and production-ready application architecture.
+            </p>
 
-            {% if profile %}
-                <div class="about-contact-strip">
-                    {% if profile.location %}<span>{{ profile.location }}</span>{% endif %}
-                    {% if profile.email %}<a href="mailto:{{ profile.email }}">{{ profile.email }}</a>{% endif %}
-                    {% if profile.phone %}<a href="tel:{{ profile.phone }}">{{ profile.phone }}</a>{% endif %}
-                </div>
+            {% if profile and profile.location %}
+            <div class="about-location" aria-label="Location">
+                <span>{{ profile.location }}</span>
+            </div>
             {% endif %}
 
             <div class="about-hero-actions">
-                <a href="{{ url_for('app.contact') }}" class="btn btn-secondary">Contact Me</a>
                 {% if has_resume %}
-                    <a href="{{ url_for('app.resume_view') }}" class="btn btn-primary">View Resume</a>
-                    <a href="{{ url_for('app.resume_download') }}" class="btn btn-secondary">Download Resume</a>
-                {% else %}
-                    <a href="#resume" class="btn btn-primary">Review Profile</a>
+                <a href="{{ url_for('app.resume_view') }}" class="btn btn-primary">View Resume</a>
+                <a href="{{ url_for('app.resume_download') }}" class="btn btn-secondary">Download Resume</a>
                 {% endif %}
+                <a href="{{ url_for('app.contact') }}" class="btn btn-secondary">Contact</a>
             </div>
         </div>
 
-        <aside class="about-portrait-card" aria-label="Profile summary">
+        <aside class="about-portrait-card" aria-label="Profile photo">
             <div class="about-avatar-frame">
                 {% if avatar_src %}
-                    <img src="{{ avatar_src }}" alt="{{ profile.full_name }}" class="about-avatar"
-                         onerror="if (!this.dataset.fallback) { this.dataset.fallback = '1'; this.src = this.src.replace(/\.(png|jpe?g)$/i, '.webp'); } else { this.closest('.about-avatar-frame').classList.add('is-empty'); this.remove(); }">
+                <img src="{{ avatar_src }}" alt="{{ profile.full_name }}" class="about-avatar"
+                    onerror="if (!this.dataset.fallback) { this.dataset.fallback = '1'; this.src = this.src.replace(/\.(png|jpe?g)$/i, '.webp'); } else { this.closest('.about-avatar-frame').classList.add('is-empty'); this.remove(); }">
                 {% else %}
-                    <div class="about-avatar-placeholder">{{ profile.full_name[:1] if profile else 'P' }}</div>
+                <div class="about-avatar-placeholder">{{ profile.full_name[:1] if profile else 'P' }}</div>
                 {% endif %}
-            </div>
-
-            <div class="about-portrait-meta">
-                <span>{{ experiences|length if experiences else 0 }} Roles</span>
-                <span>{{ certifications|length if certifications else 0 }} Credentials</span>
-                <span>{{ skills|length if skills else 0 }} Skills</span>
             </div>
         </aside>
     </div>
@@ -52,73 +50,26 @@
 
 <section class="about-section">
     <div class="container">
-        <div class="about-grid">
-            <div class="about-content">
-                <h2 class="about-heading">Bio</h2>
-                <p class="about-text">
-                    {{ profile.bio if profile else 'I build dependable software systems with a focus on clean architecture, scalable APIs, data integrity, and thoughtful product execution.' }}
-                </p>
+        <div class="about-content about-content-wide">
+            <h2 class="about-heading">Engineering Profile</h2>
+            <p class="about-text">
+                {{ profile.bio if profile else 'I’m a Software Engineer specialised in backend engineering and
+                full-stack application development. I build reliable, scalable software systems with strong foundations
+                in architecture, security, performance, and maintainability. My work spans APIs, databases,
+                authentication and authorization, business logic, integrations, background workflows, modern web
+                interfaces, and practical AI integration.' }}
+            </p>
 
-                {% if profile and profile.has_social_links %}
-                    <div class="about-socials">
-                        {% for link in profile.social_links %}
-                            <a href="{{ link.url }}" target="_blank" rel="noopener">{{ link.label }}</a>
-                        {% endfor %}
-                    </div>
-                {% endif %}
-            </div>
-
-            <aside class="about-sidebar">
-                <div class="about-card">
-                    <h4>Snapshot</h4>
-                    <ul class="facts-list">
-                        <li><span class="fact-label">Experience</span> {{ experiences|length if experiences else 0 }} roles</li>
-                        <li><span class="fact-label">Education</span> {{ education|length if education else 0 }} records</li>
-                        <li><span class="fact-label">Certifications</span> {{ certifications|length if certifications else 0 }} credentials</li>
-                        <li><span class="fact-label">Skills</span> {{ skills|length if skills else 0 }} technologies</li>
-                    </ul>
+            {% if profile and profile.has_social_links %}
+            <div class="about-profile-links" aria-label="Professional links">
+                <span>Professional links</span>
+                <div class="about-socials">
+                    {% for link in profile.social_links %}
+                    <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
+                    {% endfor %}
                 </div>
-            </aside>
-        </div>
-    </div>
-</section>
-
-<section class="about-section about-band" id="resume">
-    <div class="container">
-        <div class="section-heading-row">
-            <div>
-                <p class="section-eyebrow">Resume</p>
-                <h2 class="about-heading">Professional Summary</h2>
             </div>
-        </div>
-
-        <div class="resume-panel">
-            <div class="resume-intro">
-                <h3>{{ profile.full_name if profile else 'Professional Profile' }}</h3>
-                <p>{{ profile.headline if profile else 'Backend engineer building reliable digital products.' }}</p>
-                {% if profile %}
-                    <div class="about-contact-strip">
-                        {% if profile.location %}<span>{{ profile.location }}</span>{% endif %}
-                        {% if profile.email %}<a href="mailto:{{ profile.email }}">{{ profile.email }}</a>{% endif %}
-                        {% if profile.phone %}<a href="tel:{{ profile.phone }}">{{ profile.phone }}</a>{% endif %}
-                    </div>
-                {% endif %}
-            </div>
-
-            <div class="resume-grid">
-                <article>
-                    <h4>Experience</h4>
-                    <p>{{ experiences|length if experiences else 0 }} professional roles</p>
-                </article>
-                <article>
-                    <h4>Skills</h4>
-                    <p>{{ skills|length if skills else 0 }} technologies and tools</p>
-                </article>
-                <article>
-                    <h4>Credentials</h4>
-                    <p>{{ certifications|length if certifications else 0 }} certifications</p>
-                </article>
-            </div>
+            {% endif %}
         </div>
     </div>
 </section>
@@ -128,21 +79,21 @@
     <div class="container">
         <div class="section-heading-row">
             <div>
-                <p class="section-eyebrow">Capabilities</p>
-                <h2 class="about-heading">Skills</h2>
+                <h2 class="about-heading">Capabilities Across the Stack</h2>
             </div>
         </div>
-        <div class="about-skills-grid">
-            {% for skill in skills %}
-                <article class="about-skill">
-                    <div>
-                        <h3>{{ skill.name }}</h3>
-                        <p>{{ skill.category }}</p>
-                    </div>
-                    {% if skill.proficiency_percentage %}
-                        <span>{{ skill.proficiency_percentage }}%</span>
-                    {% endif %}
-                </article>
+
+        {% set grouped_skills = skills|groupby('category') %}
+        <div class="about-skill-groups">
+            {% for category, category_skills in grouped_skills %}
+            <article class="about-skill-group">
+                <h3>{{ category if category else 'Other' }}</h3>
+                <div class="about-chip-list">
+                    {% for skill in category_skills %}
+                    <span>{{ skill.name }}</span>
+                    {% endfor %}
+                </div>
+            </article>
             {% endfor %}
         </div>
     </div>
@@ -152,48 +103,48 @@
 {% if experiences %}
 <section class="about-section">
     <div class="container">
-        <p class="section-eyebrow">Career</p>
-        <h2 class="about-heading">Experience</h2>
+        <h2 class="about-heading">Professional Experience</h2>
         <div class="about-timeline">
             {% for exp in experiences %}
-                <article class="about-timeline-item">
-                    <div class="timeline-marker"></div>
-                    <div>
-                        <div class="about-item-header">
-                            <div>
-                                <h3>{{ exp.role }}</h3>
-                                <p>
-                                    {% if exp.company_website %}
-                                        <a href="{{ exp.company_website }}" target="_blank" rel="noopener">{{ exp.company }}</a>
-                                    {% else %}
-                                        {{ exp.company }}
-                                    {% endif %}
-                                </p>
-                            </div>
-                            <span>{{ exp.date_range_display }}</span>
+            <article class="about-timeline-item">
+                <div class="timeline-marker"></div>
+                <div>
+                    <div class="about-item-header">
+                        <div>
+                            <h3>{{ exp.role }}</h3>
+                            <p>
+                                {% if exp.company_website %}
+                                <a href="{{ exp.company_website }}" target="_blank" rel="noopener noreferrer">{{
+                                    exp.company }}</a>
+                                {% else %}
+                                {{ exp.company }}
+                                {% endif %}
+                            </p>
                         </div>
-                        <div class="about-meta">
-                            {% if exp.location %}<span>{{ exp.location }}</span>{% endif %}
-                            <span>{{ exp.employment_type|replace('-', ' ')|title }}</span>
-                            <span>{{ exp.duration_display }}</span>
-                        </div>
-                        <p class="about-item-copy">{{ exp.description }}</p>
-                        {% if exp.achievements %}
-                            <ul class="about-detail-list">
-                                {% for achievement in exp.achievements.split('\n') %}
-                                    {% if achievement.strip() %}<li>{{ achievement.strip() }}</li>{% endif %}
-                                {% endfor %}
-                            </ul>
-                        {% endif %}
-                        {% if exp.technologies %}
-                            <div class="about-chip-list">
-                                {% for tech in exp.technologies.split(',') %}
-                                    {% if tech.strip() %}<span>{{ tech.strip() }}</span>{% endif %}
-                                {% endfor %}
-                            </div>
-                        {% endif %}
+                        <span>{{ exp.date_range_display }}</span>
                     </div>
-                </article>
+                    <div class="about-meta">
+                        {% if exp.location %}<span>{{ exp.location }}</span>{% endif %}
+                        <span>{{ exp.employment_type|replace('-', ' ')|title }}</span>
+                        <span>{{ exp.duration_display }}</span>
+                    </div>
+                    <p class="about-item-copy">{{ exp.description }}</p>
+                    {% if exp.achievements %}
+                    <ul class="about-detail-list">
+                        {% for achievement in exp.achievements.split('\n') %}
+                        {% if achievement.strip() %}<li>{{ achievement.strip() }}</li>{% endif %}
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                    {% if exp.technologies %}
+                    <div class="about-chip-list">
+                        {% for tech in exp.technologies.split(',') %}
+                        {% if tech.strip() %}<span>{{ tech.strip() }}</span>{% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </article>
             {% endfor %}
         </div>
     </div>
@@ -203,33 +154,33 @@
 {% if education %}
 <section class="about-section about-band">
     <div class="container">
-        <p class="section-eyebrow">Learning</p>
-        <h2 class="about-heading">Education</h2>
+        <h2 class="about-heading">Academic Background</h2>
         <div class="about-card-grid">
             {% for edu in education %}
-                <article class="about-record">
-                    <h3>{{ edu.degree }}</h3>
-                    <p class="about-record-main">
-                        {% if edu.institution_website %}
-                            <a href="{{ edu.institution_website }}" target="_blank" rel="noopener">{{ edu.institution }}</a>
-                        {% else %}
-                            {{ edu.institution }}
-                        {% endif %}
-                    </p>
-                    <p class="about-meta-line">
-                        {{ edu.date_range_display }}
-                        {% if edu.field_of_study %} · {{ edu.field_of_study }}{% endif %}
-                        {% if edu.grade_display %} · {{ edu.grade_display }}{% endif %}
-                    </p>
-                    {% if edu.description %}<p class="about-item-copy">{{ edu.description }}</p>{% endif %}
-                    {% if edu.achievements %}
-                        <ul class="about-detail-list">
-                            {% for achievement in edu.achievements.split('\n') %}
-                                {% if achievement.strip() %}<li>{{ achievement.strip() }}</li>{% endif %}
-                            {% endfor %}
-                        </ul>
+            <article class="about-record">
+                <h3>{{ edu.degree }}</h3>
+                <p class="about-record-main">
+                    {% if edu.institution_website %}
+                    <a href="{{ edu.institution_website }}" target="_blank" rel="noopener noreferrer">{{ edu.institution
+                        }}</a>
+                    {% else %}
+                    {{ edu.institution }}
                     {% endif %}
-                </article>
+                </p>
+                <p class="about-meta-line">
+                    {{ edu.date_range_display }}
+                    {% if edu.field_of_study %} · {{ edu.field_of_study }}{% endif %}
+                    {% if edu.grade_display %} · {{ edu.grade_display }}{% endif %}
+                </p>
+                {% if edu.description %}<p class="about-item-copy">{{ edu.description }}</p>{% endif %}
+                {% if edu.achievements %}
+                <ul class="about-detail-list">
+                    {% for achievement in edu.achievements.split('\n') %}
+                    {% if achievement.strip() %}<li>{{ achievement.strip() }}</li>{% endif %}
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </article>
             {% endfor %}
         </div>
     </div>
@@ -239,69 +190,79 @@
 {% if certifications %}
 <section class="about-section">
     <div class="container">
-        <p class="section-eyebrow">Credentials</p>
-        <h2 class="about-heading">Certifications</h2>
+        <h2 class="about-heading">Certifications & Professional Development</h2>
         <div class="about-card-grid">
             {% for cert in certifications %}
-                <article class="about-record">
-                    <h3>{{ cert.name }}</h3>
-                    <p class="about-record-main">{{ cert.issuer }}</p>
-                    <p class="about-meta-line">{{ cert.date_range_display }}</p>
-                    {% if cert.description %}<p class="about-item-copy">{{ cert.description }}</p>{% endif %}
-                    {% if cert.skills_acquired %}
-                        <div class="about-chip-list">
-                            {% for skill in cert.skills_acquired.split(',') %}
-                                {% if skill.strip() %}<span>{{ skill.strip() }}</span>{% endif %}
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                    {% if cert.credential_url %}
-                        <a href="{{ cert.credential_url }}" target="_blank" rel="noopener" class="about-record-link">View credential</a>
-                    {% endif %}
-                </article>
+            <article class="about-record">
+                <h3>{{ cert.name }}</h3>
+                <p class="about-record-main">{{ cert.issuer }}</p>
+                <p class="about-meta-line">{{ cert.date_range_display }}</p>
+                {% if cert.description %}<p class="about-item-copy">{{ cert.description }}</p>{% endif %}
+                {% if cert.skills_acquired %}
+                <div class="about-chip-list">
+                    {% for skill in cert.skills_acquired.split(',') %}
+                    {% if skill.strip() %}<span>{{ skill.strip() }}</span>{% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% if cert.credential_url %}
+                <a href="{{ cert.credential_url }}" target="_blank" rel="noopener noreferrer"
+                    class="about-record-link">View
+                    credential</a>
+                {% endif %}
+            </article>
             {% endfor %}
         </div>
     </div>
 </section>
 {% endif %}
+<section class="about-section about-cta-section">
+    <div class="container">
+        <div class="about-cta">
+            <div>
+                <h2 class="about-heading">Looking for an engineer who can contribute across the product stack?</h2>
+                <p>If my background aligns with your team, product, or technical challenge, the contact page is the best
+                    place to start a conversation.</p>
+            </div>
+            <a href="{{ url_for('app.contact') }}" class="btn btn-primary">Contact Me</a>
+        </div>
+    </div>
+</section>
+
 {% endblock %}
 
 {% block extra_css %}
 <style>
     .about-hero {
-        padding: clamp(3.5rem, 7vw, 6.5rem) 0 clamp(2.25rem, 5vw, 4rem);
+        padding: clamp(4.5rem, 8vw, 7rem) 0 clamp(3.5rem, 6vw, 5rem);
+        text-align: center;
     }
 
     .about-hero-grid {
+        width: min(960px, 100%);
+        margin-inline: auto;
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         align-items: center;
-        gap: clamp(2rem, 5vw, 5rem);
+        gap: clamp(2rem, 5vw, 4.5rem);
     }
 
     .about-hero-copy {
-        max-width: 760px;
-    }
-
-    .about-hero-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.8rem;
-        margin-top: 1.6rem;
-    }
-
-    .about-hero-actions .btn {
-        flex: 0 0 auto;
+        width: 100%;
+        max-width: 460px;
+        justify-self: end;
+        text-align: left;
     }
 
     .about-portrait-card {
-        position: relative;
+        width: 100%;
+        max-width: 460px;
+        justify-self: start;
         overflow: hidden;
         border: 1px solid var(--ui-border);
-        border-radius: var(--ui-radius);
-        background: #ffffff;
-        padding: 1rem;
+        border-radius: calc(var(--ui-radius) + 4px);
+        background: #fff;
+        padding: .7rem;
         box-shadow: var(--ui-shadow-line);
     }
 
@@ -309,16 +270,16 @@
         position: relative;
         overflow: hidden;
         width: 100%;
-        aspect-ratio: 4 / 5;
-        border-radius: var(--ui-radius);
+        aspect-ratio: 1 / 1;
+        border-radius: calc(var(--ui-radius) + 2px);
         background: var(--ui-surface-2);
     }
 
     .about-avatar {
         width: 100%;
         height: 100%;
-        object-fit: cover;
         display: block;
+        object-fit: cover;
     }
 
     .about-avatar-placeholder,
@@ -328,157 +289,164 @@
         display: grid;
         place-items: center;
         color: var(--ui-primary);
-        font-size: clamp(3rem, 9vw, 5rem);
-        font-weight: 820;
+        font-size: clamp(2.7rem, 9vw, 4.4rem);
+        font-weight: 800;
         background: var(--ui-surface-2);
     }
 
     .about-avatar-frame.is-empty::before {
         content: "Profile";
-        font-size: 1rem;
+        font-size: .9rem;
         color: var(--ui-muted);
     }
 
-    .about-portrait-meta {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 0.55rem;
-        margin-top: 0.8rem;
+    .about-hero .page-title {
+        max-width: 460px;
+        margin-inline: 0;
+        text-wrap: balance;
     }
 
-    .about-portrait-meta span {
-        min-height: 54px;
-        display: grid;
-        place-items: center;
-        text-align: center;
-        padding: 0.45rem;
-        border: 1px solid var(--ui-border);
-        border-radius: var(--ui-radius);
-        background: rgba(255, 255, 255, 0.82);
+    .about-hero .page-subtitle {
+        max-width: 460px;
+        margin-inline: 0;
+    }
+
+    .about-hero-intro {
+        max-width: 460px;
+        margin: 1rem 0 0;
         color: var(--ui-text-2);
-        font-size: 0.78rem;
-        font-weight: 850;
+        line-height: 1.75;
     }
 
-    .about-contact-strip,
-    .about-socials,
-    .about-meta,
-    .about-chip-list {
+    .about-location {
+        display: flex;
+        justify-content: flex-start;
+        margin-top: 1.15rem;
+        color: var(--ui-muted);
+        font-size: .88rem;
+        font-weight: 700;
+    }
+
+    .about-hero-actions {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.65rem;
+        justify-content: flex-start;
+        align-items: center;
+        gap: .75rem;
+        margin-top: 1.6rem;
     }
 
-    .about-contact-strip {
-        margin-top: 1.4rem;
-        color: var(--ui-muted);
-        font-weight: 700;
-    }
-
-    .about-contact-strip a,
-    .about-socials a,
-    .about-item-header a,
-    .about-record-main a,
-    .about-record-link {
-        color: var(--ui-primary);
-        text-decoration: none;
-        font-weight: 800;
-    }
-
-    .about-socials {
-        margin-top: 1.4rem;
-    }
-
-    .resume-panel {
-        border: 1px solid var(--ui-border);
-        border-radius: var(--ui-radius);
-        background: #fff;
-        padding: clamp(1rem, 3vw, 1.5rem);
-        box-shadow: var(--ui-shadow-line);
-    }
-
-    .resume-intro h3 {
-        margin: 0;
-        color: var(--ui-text);
-        font-size: clamp(1.25rem, 2vw, 1.6rem);
-    }
-
-    .resume-intro p {
-        max-width: 720px;
-        margin: 0.5rem 0 0;
-        color: var(--ui-text-2);
-        line-height: 1.7;
-    }
-
-    .resume-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 1rem;
-        margin-top: 1.25rem;
-    }
-
-    .resume-grid article {
-        border: 1px solid var(--ui-border);
-        border-radius: var(--ui-radius);
-        background: var(--ui-surface);
-        padding: 1rem;
-    }
-
-    .resume-grid h4 {
-        margin: 0;
-        color: var(--ui-text);
-        font-size: 0.95rem;
-    }
-
-    .resume-grid p {
-        margin: 0.35rem 0 0;
-        color: var(--ui-muted);
-        font-size: 0.9rem;
-        font-weight: 700;
-    }
-
-    .about-socials a,
-    .about-chip-list span {
-        padding: 0.42rem 0.72rem;
-        border: 1px solid var(--ui-border);
-        border-radius: var(--ui-radius);
-        background: #fff;
+    .about-section {
+        padding: clamp(4rem, 7vw, 6rem) 0;
     }
 
     .about-band {
         background: var(--ui-surface);
     }
 
-    .section-heading-row {
-        display: flex;
-        align-items: end;
-        justify-content: space-between;
-        margin-bottom: 1.4rem;
+    .about-content-wide {
+        width: min(800px, 100%);
+        margin-inline: auto;
     }
 
-    .about-skills-grid,
+    .about-content-wide>.about-heading {
+        text-align: center;
+    }
+
+    .about-text {
+        max-width: 760px;
+        margin: .9rem auto 0;
+        color: var(--ui-text-2);
+        font-size: 1rem;
+        line-height: 1.9;
+        white-space: pre-line;
+        text-align: left;
+    }
+
+    .about-profile-links {
+        max-width: 760px;
+        margin: 1.7rem auto 0;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--ui-border);
+        text-align: center;
+    }
+
+    .about-profile-links>span {
+        display: block;
+        margin-bottom: .75rem;
+        color: var(--ui-muted);
+        font-size: .72rem;
+        font-weight: 850;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+    }
+
+    .about-socials,
+    .about-meta,
+    .about-chip-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .6rem;
+    }
+
+    .about-socials {
+        justify-content: center;
+    }
+
+    .about-socials a,
+    .about-item-header a,
+    .about-record-main a,
+    .about-record-link {
+        color: var(--ui-primary);
+        text-decoration: none;
+        font-weight: 780;
+    }
+
+    .about-socials a,
+    .about-chip-list span {
+        padding: .4rem .68rem;
+        border: 1px solid var(--ui-border);
+        border-radius: var(--ui-radius);
+        background: #fff;
+    }
+
+    .section-heading-row {
+        display: block;
+        margin-bottom: 1.7rem;
+        text-align: center;
+    }
+
+    .about-section>.container>.about-heading {
+        text-align: center;
+    }
+
+    .about-skill-groups,
     .about-card-grid {
+        width: min(800px, 100%);
+        margin-inline: auto;
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
         gap: 1rem;
     }
 
-    .about-skill,
+    .about-skill-group,
     .about-record {
         background: #fff;
         border: 1px solid var(--ui-border);
         border-radius: var(--ui-radius);
-        padding: 1rem;
+        padding: 1.2rem;
         box-shadow: var(--ui-shadow-line);
     }
 
-    .about-skill {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
+    .about-skill-group {
+        text-align: center;
     }
 
-    .about-skill h3,
+    .about-skill-group .about-chip-list {
+        justify-content: center;
+    }
+
+    .about-skill-group h3,
     .about-record h3,
     .about-item-header h3 {
         margin: 0;
@@ -486,69 +454,69 @@
         font-size: 1rem;
     }
 
-    .about-skill p,
+    .about-record {
+        text-align: left;
+    }
+
     .about-record-main,
     .about-meta-line,
     .about-item-header p {
-        margin: 0.25rem 0 0;
+        margin: .25rem 0 0;
         color: var(--ui-muted);
         font-weight: 700;
     }
 
-    .about-skill span {
-        color: var(--ui-primary);
-        font-weight: 820;
-    }
-
     .about-timeline {
+        width: min(800px, 100%);
+        margin: 1.5rem auto 0;
         display: grid;
-        gap: 1.1rem;
-        margin-top: 1.25rem;
+        gap: 1rem;
     }
 
     .about-timeline-item {
         position: relative;
         display: grid;
-        grid-template-columns: 18px minmax(0, 1fr);
+        grid-template-columns: 16px minmax(0, 1fr);
         gap: 1rem;
-        padding: 1rem;
+        padding: 1.2rem;
         border: 1px solid var(--ui-border);
         border-radius: var(--ui-radius);
         background: #fff;
+        text-align: left;
     }
 
     .timeline-marker {
-        width: 12px;
-        height: 12px;
-        margin-top: 0.35rem;
+        width: 11px;
+        height: 11px;
+        margin-top: .4rem;
         border-radius: 999px;
         background: var(--ui-primary);
-        box-shadow: 0 0 0 5px rgba(15, 118, 110, 0.12);
+        box-shadow: 0 0 0 5px rgba(15, 118, 110, .10);
     }
 
     .about-item-header {
         display: flex;
         justify-content: space-between;
         gap: 1rem;
-        align-items: start;
+        align-items: flex-start;
     }
 
-    .about-item-header > span {
+    .about-item-header>span {
         flex: 0 0 auto;
         color: var(--ui-muted);
-        font-weight: 800;
-        font-size: 0.9rem;
+        font-weight: 780;
+        font-size: .86rem;
     }
 
     .about-meta,
     .about-meta-line {
-        margin-top: 0.75rem;
+        margin-top: .7rem;
         color: var(--ui-muted);
-        font-size: 0.92rem;
+        font-size: .88rem;
     }
 
     .about-meta span {
-        padding: 0.28rem 0.55rem;
+        padding: .28rem .55rem;
         border-radius: var(--ui-radius);
         background: var(--ui-surface);
         color: var(--ui-muted);
@@ -556,54 +524,142 @@
     }
 
     .about-item-copy {
-        margin: 0.85rem 0 0;
+        margin: .85rem 0 0;
         color: var(--ui-text-2);
         line-height: 1.75;
     }
 
     .about-detail-list {
-        margin: 0.85rem 0 0;
+        margin: .85rem 0 0;
         padding-left: 1.1rem;
         color: var(--ui-text-2);
     }
 
-    .about-detail-list li + li {
-        margin-top: 0.35rem;
+    .about-detail-list li+li {
+        margin-top: .35rem;
     }
 
     .about-chip-list {
-        margin-top: 0.9rem;
+        margin-top: .9rem;
     }
 
     .about-chip-list span {
         color: var(--ui-text-2);
-        font-size: 0.85rem;
-        font-weight: 800;
+        font-size: .82rem;
+        font-weight: 750;
     }
 
     .about-record-link {
         display: inline-flex;
-        margin-top: 0.9rem;
+        margin-top: .9rem;
+    }
+
+    .about-cta-section {
+        padding-top: clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .about-cta {
+        width: min(800px, 100%);
+        margin-inline: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.35rem;
+        padding: clamp(2rem, 5vw, 3rem);
+        border: 1px solid var(--ui-border);
+        border-radius: var(--ui-radius);
+        background: var(--ui-surface);
+        box-shadow: var(--ui-shadow-line);
+        text-align: center;
+    }
+
+    .about-cta .about-heading {
+        max-width: 680px;
+        margin-inline: auto;
+    }
+
+    .about-cta p:last-child {
+        max-width: 620px;
+        margin: .7rem auto 0;
+        color: var(--ui-text-2);
+        line-height: 1.75;
     }
 
     @media (max-width: 760px) {
-        .about-hero-grid,
-        .about-grid,
-        .resume-grid,
+        .about-hero-grid {
+            width: min(620px, 100%);
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        .about-hero-copy {
+            max-width: 620px;
+            justify-self: center;
+            text-align: center;
+        }
+
+        .about-portrait-card {
+            grid-row: 1;
+            max-width: 520px;
+            justify-self: center;
+        }
+
+        .about-hero .page-title,
+        .about-hero .page-subtitle,
+        .about-hero-intro {
+            max-width: 620px;
+            margin-inline: auto;
+        }
+
+        .about-location,
+        .about-hero-actions {
+            justify-content: center;
+        }
+
+        .about-hero {
+            padding-top: 3.75rem;
+        }
+
         .about-timeline-item {
             grid-template-columns: 1fr;
         }
 
-        .about-portrait-card {
-            max-width: 360px;
+        .timeline-marker {
+            display: none;
         }
 
         .about-item-header {
             flex-direction: column;
+            gap: .4rem;
+        }
+
+        .about-hero-actions {
+            width: 100%;
         }
 
         .about-hero-actions .btn {
-            flex: 1 1 190px;
+            flex: 1 1 180px;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .about-hero-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+        }
+
+        .about-hero-actions .btn {
+            width: 100%;
+        }
+
+        .about-skill-groups,
+        .about-card-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .about-text {
+            font-size: .96rem;
+            line-height: 1.8;
         }
     }
 </style>
