@@ -1,24 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}{{ site_name if site_name else 'Portfolio' }}{% endblock %}</title>
 
     <!-- Meta Tags -->
-    <meta name="description" content="{% block description %}{{ site_description if site_description else 'Professional Portfolio' }}{% endblock %}">
-    <meta name="keywords" content="{% block keywords %}backend developer, software engineer, python, django, fastapi{% endblock %}">
+    <meta name="description"
+        content="{% block description %}{{ site_description if site_description else 'Professional Portfolio' }}{% endblock %}">
+    <meta name="keywords"
+        content="{% block keywords %}backend developer, software engineer, python, django, fastapi{% endblock %}">
 
     <!-- Open Graph -->
     <meta property="og:title" content="{% block og_title %}{{ site_name if site_name else 'Portfolio' }}{% endblock %}">
-    <meta property="og:description" content="{% block og_description %}{{ site_description if site_description else 'Professional Portfolio' }}{% endblock %}">
+    <meta property="og:description"
+        content="{% block og_description %}{{ site_description if site_description else 'Professional Portfolio' }}{% endblock %}">
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ request.url }}">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{% block twitter_title %}{{ site_name if site_name else 'Portfolio' }}{% endblock %}">
-    <meta name="twitter:description" content="{% block twitter_description %}{{ site_description if site_description else 'Professional Portfolio' }}{% endblock %}">
+    <meta name="twitter:title"
+        content="{% block twitter_title %}{{ site_name if site_name else 'Portfolio' }}{% endblock %}">
+    <meta name="twitter:description"
+        content="{% block twitter_description %}{{ site_description if site_description else 'Professional Portfolio' }}{% endblock %}">
 
     <!-- Canonical -->
     <link rel="canonical" href="{{ request.url }}">
@@ -29,7 +35,9 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
+        rel="stylesheet">
 
     <!-- CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
@@ -177,10 +185,10 @@
         body.app-site .hero-title {
             max-width: 920px;
             color: var(--ui-text);
-            font-weight: 820;
+            font-weight: 680;
             letter-spacing: 0;
-            line-height: 1.06;
-            font-size: clamp(2.15rem, 5.2vw, 4.5rem);
+            line-height: 1.08;
+            font-size: clamp(2rem, 4.4vw, 4rem);
             margin: 0 0 1rem;
         }
 
@@ -192,7 +200,8 @@
         body.app-site .hero-description {
             max-width: 760px;
             color: var(--ui-text-2);
-            font-size: clamp(1rem, 1.7vw, 1.16rem);
+            font-weight: 480;
+            font-size: clamp(1rem, 1.4vw, 1.15rem);
             line-height: 1.72;
         }
 
@@ -878,6 +887,7 @@
         }
 
         @media (max-width: 980px) {
+
             body.app-site .hero-grid,
             body.app-site .about-grid,
             body.app-site .contact-grid,
@@ -894,6 +904,28 @@
             body.app-site .certifications-grid,
             body.app-site .related-projects-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 760px) {
+
+            body.app-site .page-title,
+            body.app-site .blog-header-title,
+            body.app-site .testimonials-header-title,
+            body.app-site .submit-header-title,
+            body.app-site .project-detail-title,
+            body.app-site .post-title,
+            body.app-site .hero-title {
+                font-size: clamp(1.8rem, 8vw, 2.6rem);
+            }
+
+            body.app-site .page-subtitle,
+            body.app-site .blog-header-description,
+            body.app-site .testimonials-header-description,
+            body.app-site .submit-header-description,
+            body.app-site .project-detail-summary,
+            body.app-site .hero-description {
+                font-size: 0.94rem;
             }
         }
 
@@ -924,6 +956,7 @@
     </style>
     {% block extra_css %}{% endblock %}
 </head>
+
 <body class="app-site">
     <!-- Navigation -->
     {% include 'app/components/navbar.html' %}
@@ -943,4 +976,5 @@
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
     {% block extra_js %}{% endblock %}
 </body>
+
 </html>
