@@ -100,20 +100,6 @@ else none %}
                 authentication and authorization, business logic, integrations, background workflows, modern web
                 interfaces, and practical AI integration.' }}
             </p>
-
-            {% if profile and profile.has_social_links %}
-            <div class="about-profile-links" aria-label="Professional links">
-                <span>Professional links</span>
-
-                <div class="about-socials">
-                    {% for link in profile.social_links %}
-                    <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">
-                        {{ link.label }}
-                    </a>
-                    {% endfor %}
-                </div>
-            </div>
-            {% endif %}
         </div>
     </div>
 </section>
@@ -504,25 +490,6 @@ else none %}
         text-align: left;
     }
 
-    .about-profile-links {
-        max-width: 760px;
-        margin: 1.7rem auto 0;
-        padding-top: 1.25rem;
-        border-top: 1px solid var(--ui-border);
-        text-align: center;
-    }
-
-    .about-profile-links>span {
-        display: block;
-        margin-bottom: .75rem;
-        color: var(--ui-muted);
-        font-size: .72rem;
-        font-weight: 850;
-        letter-spacing: .08em;
-        text-transform: uppercase;
-    }
-
-    .about-socials,
     .about-meta,
     .about-chip-list {
         display: flex;
@@ -530,11 +497,6 @@ else none %}
         gap: .6rem;
     }
 
-    .about-socials {
-        justify-content: center;
-    }
-
-    .about-socials a,
     .about-item-header a,
     .about-record-main a,
     .about-record-link {
@@ -543,7 +505,6 @@ else none %}
         font-weight: 780;
     }
 
-    .about-socials a,
     .about-chip-list span {
         padding: .4rem .68rem;
         border: 1px solid var(--ui-border);
