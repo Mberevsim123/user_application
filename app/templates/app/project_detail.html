@@ -22,7 +22,7 @@
         <!-- Featured Image -->
         {% if project.featured_image_url %}
             <div class="project-detail-image">
-                <img src="{{ project.featured_image_url }}" alt="{{ project.title }}" loading="lazy">
+                <img src="{{ project.featured_image_url }}" alt="{{ project.title }}" width="1200" height="600" loading="lazy">
             </div>
         {% endif %}
 
@@ -64,7 +64,7 @@
                         <div class="project-gallery">
                             {% for image in project.images %}
                                 <figure class="gallery-item">
-                                    <img src="{{ image.image_url }}" alt="{{ image.alt_text or project.title }}" loading="lazy">
+                                    <img src="{{ image.image_url }}" alt="{{ image.alt_text or project.title }}" width="1200" height="600" loading="lazy">
                                     {% if image.caption %}
                                         <figcaption>{{ image.caption }}</figcaption>
                                     {% endif %}
@@ -134,7 +134,7 @@
                         <article class="related-project-card">
                             <a href="{{ url_for('app.project_detail', slug=rel.slug) }}">
                                 {% if rel.featured_image_url %}
-                                    <img src="{{ rel.featured_image_url }}" alt="{{ rel.title }}" loading="lazy">
+                                    <img src="{{ rel.featured_image_url }}" alt="{{ rel.title }}" width="1200" height="750" loading="lazy">
                                 {% endif %}
                                 <h4>{{ rel.title }}</h4>
                                 <p>{{ rel.summary|truncate(100) }}</p>

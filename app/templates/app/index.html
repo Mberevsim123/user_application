@@ -198,8 +198,8 @@ platforms, and modern product development.{% endblock %}
     .home-hero::before {
         z-index: 1;
         background:
-            linear-gradient(180deg, rgba(3, 7, 18, .80) 0%, rgba(3, 7, 18, .72) 48%, rgba(3, 7, 18, .88) 100%),
-            radial-gradient(circle at 50% 45%, rgba(15, 118, 110, .12), transparent 38%);
+            linear-gradient(180deg, rgba(3, 7, 18, .58) 0%, rgba(3, 7, 18, .48) 46%, rgba(3, 7, 18, .72) 100%),
+            radial-gradient(circle at 50% 45%, rgba(15, 118, 110, .20), transparent 42%);
     }
 
     .home-hero::after {
@@ -225,7 +225,10 @@ platforms, and modern product development.{% endblock %}
         position: absolute;
         inset: 0;
         opacity: 0;
-        background: linear-gradient(145deg, #07111f 0%, #0b1727 55%, #0d1b2d 100%);
+        background:
+            radial-gradient(circle at 72% 42%, color-mix(in srgb, var(--slide-accent) 34%, transparent), transparent 34%),
+            radial-gradient(circle at 24% 26%, rgba(29, 78, 216, .20), transparent 38%),
+            linear-gradient(145deg, #0c1a2b 0%, #10223a 54%, #15324b 100%);
         transition: opacity 900ms ease;
     }
 
@@ -241,8 +244,8 @@ platforms, and modern product development.{% endblock %}
         background-repeat: no-repeat;
         background-position: center;
         background-size: contain;
-        filter: drop-shadow(0 22px 48px rgba(0, 0, 0, .24)) brightness(1.05);
-        opacity: .72;
+        filter: saturate(1.16) brightness(1.28) drop-shadow(0 28px 60px rgba(0, 0, 0, .26));
+        opacity: .84;
         transition: transform 7s ease, opacity 900ms ease;
     }
 
@@ -253,7 +256,7 @@ platforms, and modern product development.{% endblock %}
 
     .home-slide.active::before {
         transform: translateY(-50%) scale(1);
-        opacity: .88;
+        opacity: .98;
     }
 
     .home-slide-name {
@@ -506,9 +509,12 @@ platforms, and modern product development.{% endblock %}
     }
 
     .home-project-image {
+        position: relative;
         aspect-ratio: 16 / 10;
         overflow: hidden;
-        background: var(--ui-surface-2);
+        background:
+            radial-gradient(circle at 30% 18%, rgba(255, 255, 255, .42), transparent 34%),
+            var(--ui-surface-2);
     }
 
     .home-project-image img {
@@ -516,11 +522,25 @@ platforms, and modern product development.{% endblock %}
         height: 100%;
         display: block;
         object-fit: cover;
-        transition: transform 260ms ease;
+        filter: saturate(1.08) brightness(1.08) contrast(1.02);
+        transition: transform 260ms ease, filter 260ms ease;
+    }
+
+    .home-project-image::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+            linear-gradient(180deg, rgba(255, 255, 255, .10), transparent 38%),
+            radial-gradient(circle at 70% 20%, rgba(15, 118, 110, .13), transparent 36%);
+        mix-blend-mode: screen;
+        opacity: .75;
     }
 
     .home-project:hover .home-project-image img {
         transform: scale(1.03);
+        filter: saturate(1.14) brightness(1.12) contrast(1.03);
     }
 
     .home-project-placeholder {
@@ -638,8 +658,8 @@ platforms, and modern product development.{% endblock %}
 
         .home-hero::before {
             background:
-                linear-gradient(180deg, rgba(3, 7, 18, .88) 0%, rgba(3, 7, 18, .78) 56%, rgba(3, 7, 18, .92) 100%),
-                radial-gradient(circle at 50% 30%, rgba(15, 118, 110, .14), transparent 32%);
+                linear-gradient(180deg, rgba(3, 7, 18, .70) 0%, rgba(3, 7, 18, .58) 56%, rgba(3, 7, 18, .78) 100%),
+                radial-gradient(circle at 50% 30%, rgba(15, 118, 110, .20), transparent 34%);
         }
 
         .home-title {
@@ -667,7 +687,7 @@ platforms, and modern product development.{% endblock %}
             width: 72vw;
             right: -28%;
             top: 32%;
-            opacity: .34;
+            opacity: .52;
         }
 
         .home-focus-grid,

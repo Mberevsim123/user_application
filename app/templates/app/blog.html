@@ -334,7 +334,7 @@
                         <a href="{{ url_for('app.blog_detail', slug=post.slug) }}" class="blog-card-link" aria-label="Read {{ post.title }}">
                             <div class="blog-card-image">
                                 {% if post.featured_image_url %}
-                                    <img src="{{ post.featured_image_url }}" alt="{{ post.title }}" loading="lazy">
+                                    <img src="{{ post.featured_image_url }}" alt="{{ post.title }}" width="1200" height="675" loading="lazy">
                                 {% else %}
                                     <div class="blog-card-image-placeholder">Post</div>
                                 {% endif %}
@@ -389,7 +389,7 @@
                         <a href="{{ url_for('app.blog_detail', slug=post.slug) }}" class="blog-card-link" aria-label="Read {{ post.title }}">
                             <div class="blog-card-image">
                                 {% if post.featured_image_url %}
-                                    <img src="{{ post.featured_image_url }}" alt="{{ post.title }}" loading="lazy">
+                                    <img src="{{ post.featured_image_url }}" alt="{{ post.title }}" width="1200" height="675" loading="lazy">
                                 {% else %}
                                     <div class="blog-card-image-placeholder">Post</div>
                                 {% endif %}

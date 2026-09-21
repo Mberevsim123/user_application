@@ -43,7 +43,7 @@
                          data-tags="{% for tag in project.tags %}{{ tag.name }}{% if not loop.last %},{% endif %}{% endfor %}">
                     <div class="project-card-image">
                         {% if project.featured_image_url %}
-                            <img src="{{ project.featured_image_url }}" alt="{{ project.title }}" loading="lazy">
+                            <img src="{{ project.featured_image_url }}" alt="{{ project.title }}" width="1200" height="750" loading="lazy">
                         {% else %}
                             <div class="project-image-placeholder">Case Study</div>
                         {% endif %}
