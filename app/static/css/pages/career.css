@@ -1,0 +1,236 @@
+/* Career — experience timeline, education records, credentials, skills matrix */
+
+.career-stats {
+    margin: 0 0 clamp(2.5rem, 5vw, 3.5rem);
+}
+
+/* Experience: timeline items rendered as cards */
+.career-timeline .timeline__item {
+    grid-template-columns: minmax(140px, 190px) 28px minmax(0, 1fr);
+}
+
+.career-card {
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+    transition: border-color var(--t-base) ease, box-shadow var(--t-base) ease;
+}
+
+.career-card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-md);
+}
+
+.is-current .career-card {
+    border-color: rgba(15, 118, 110, 0.35);
+    box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-sm);
+}
+
+.career-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.career-card .timeline__meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.career-card .timeline__meta .icon {
+    width: 14px;
+    height: 14px;
+}
+
+.career-card__copy {
+    margin-top: 1rem;
+    font-size: 0.98rem;
+}
+
+/* Education */
+.records--wide {
+    grid-template-columns: 1fr;
+}
+
+.records--wide .record {
+    padding: clamp(1.35rem, 3vw, 2rem);
+}
+
+.career-record__title {
+    margin-top: 0.5rem;
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+}
+
+/* Credentials */
+.credential__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.25rem 0;
+}
+
+.credential__logo {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    color: var(--accent-strong);
+}
+
+.credential__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 6px;
+    background: #fff;
+}
+
+.credential__logo .icon {
+    width: 22px;
+    height: 22px;
+}
+
+.credential__badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.35rem;
+}
+
+.credential__badges .icon {
+    width: 11px;
+    height: 11px;
+}
+
+.credential__dates {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+.credential__dates .icon {
+    width: 14px;
+    height: 14px;
+}
+
+.credential__foot {
+    padding-top: 1.25rem;
+    margin-top: auto;
+    border-top: 1px solid var(--line);
+    font-weight: 500;
+}
+
+.card__body .credential__foot {
+    margin-top: 1.25rem;
+}
+
+.credential__id {
+    overflow: hidden;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.credential .link {
+    position: relative;
+    z-index: 2;
+}
+
+/* Skills matrix */
+.skill-matrix {
+    columns: 2 380px;
+    column-gap: 1.5rem;
+}
+
+.skill-panel {
+    margin-bottom: 1.5rem;
+    padding: clamp(1.35rem, 3vw, 1.9rem);
+    break-inside: avoid;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-xs);
+}
+
+.skill-panel__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.skill-panel__head h2 {
+    font-size: 1.2rem;
+    letter-spacing: -0.015em;
+}
+
+.skill-rows {
+    display: grid;
+    padding: 0;
+}
+
+.skill-row {
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.skill-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.skill-row__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.55rem;
+}
+
+.skill-row__name {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.skill-row__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.skill-row__level {
+    color: var(--accent-strong);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.skill-row .meter__fill {
+    transition-delay: 200ms;
+}
+
+@media (max-width: 960px) {
+    .career-timeline .timeline__item {
+        grid-template-columns: 20px minmax(0, 1fr);
+    }
+}

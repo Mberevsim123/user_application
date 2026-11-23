@@ -1,0 +1,210 @@
+/* Work — filter bar, project grid, case-study detail */
+
+/* ---------- Listing ---------- */
+.page-work .page-hero__aside .stat {
+    padding: 0;
+    text-align: right;
+}
+
+.work-filters {
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 5;
+    margin: calc(-1 * var(--section-sm)) 0 clamp(1.75rem, 4vw, 2.5rem);
+    padding: 1rem 0;
+    background: linear-gradient(var(--bg) 80%, rgba(247, 247, 244, 0));
+}
+
+.work-filters__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.work-filters__row .chip {
+    min-height: 34px;
+    padding-inline: 0.9rem;
+    font-size: 0.84rem;
+}
+
+.work-filters__status {
+    min-height: 1.4em;
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+/* Feature card spans the row; when filtering, every card returns to standard size */
+.work-grid.is-filtered .project-card--feature {
+    grid-column: auto;
+    display: flex;
+}
+
+.work-grid.is-filtered .project-card--feature .card__media {
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+}
+
+/* ---------- Case study detail ---------- */
+.case-hero__meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: clamp(2rem, 4vw, 2.75rem);
+    border-top: 1px solid var(--line);
+}
+
+.case-hero__meta>div {
+    padding: 1.1rem 1.25rem 0 0;
+}
+
+.case-hero__meta>div+div {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--line);
+}
+
+.case-hero__meta dt {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.case-hero__meta dd {
+    margin: 0.4rem 0 0;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+.case-cover {
+    margin-top: var(--section-sm);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-lg);
+}
+
+.case-cover img {
+    width: 100%;
+    max-height: 640px;
+    object-fit: cover;
+}
+
+.case-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: start;
+}
+
+.case-section+.case-section {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    padding-top: clamp(2.5rem, 5vw, 3.5rem);
+    border-top: 1px solid var(--line);
+}
+
+.case-section>.eyebrow {
+    margin-bottom: 1.25rem;
+}
+
+.case-overview {
+    white-space: pre-line;
+}
+
+.case-aside {
+    position: sticky;
+    top: calc(var(--nav-h) + 1.5rem);
+    display: grid;
+    gap: 1rem;
+}
+
+.case-aside .card--pad>.label {
+    display: block;
+    margin-bottom: 0.9rem;
+}
+
+.case-links {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.case-links .btn {
+    justify-content: space-between;
+    width: 100%;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.gallery figure {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+}
+
+.gallery figure:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+}
+
+.gallery img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    transition: transform 800ms var(--ease);
+}
+
+.gallery figure:hover img {
+    transform: scale(1.03);
+}
+
+.gallery figcaption {
+    padding: 0.75rem 1rem;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+@media (max-width: 960px) {
+    .case-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .case-aside {
+        position: static;
+    }
+
+    .case-hero__meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .case-hero__meta>div:nth-child(3) {
+        padding-left: 0;
+        border-left: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .gallery {
+        grid-template-columns: 1fr;
+    }
+
+    .work-filters__row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+        scrollbar-width: none;
+    }
+
+    .work-filters__row::-webkit-scrollbar {
+        display: none;
+    }
+}

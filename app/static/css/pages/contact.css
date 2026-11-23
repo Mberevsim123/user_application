@@ -1,0 +1,70 @@
+/* Contact — method list beside the shared split form layout */
+
+.contact-response {
+    margin-top: 1.75rem;
+}
+
+.contact-methods {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 2rem;
+    padding: 0;
+}
+
+.contact-method {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.75rem 1rem 0.75rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color var(--t-base) ease, box-shadow var(--t-base) ease, transform var(--t-base) var(--ease);
+}
+
+a.contact-method:hover {
+    transform: translateX(4px);
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-sm);
+}
+
+.contact-method__text {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+}
+
+.contact-method__text>span:last-child {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.contact-method__go {
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+    transition: transform var(--t-base) var(--ease), color var(--t-fast) ease;
+}
+
+a.contact-method:hover .contact-method__go {
+    color: var(--accent);
+    transform: translate(2px, -2px);
+}
+
+a.contact-method:hover .icon-tile {
+    background: var(--ink);
+    color: #fff;
+}
+
+.contact-method .icon-tile {
+    transition: background var(--t-base) ease, color var(--t-base) ease;
+}
+
+.contact-form__title {
+    font-size: 1.35rem;
+    letter-spacing: -0.02em;
+}

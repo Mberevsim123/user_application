@@ -1,323 +1,65 @@
 {% extends 'app/base.html' %}
+{% import 'app/components/ui.html' as ui with context %}
 
-{% block title %}Testimonials · {{ site_name if site_name else 'Portfolio' }}{% endblock %}
-{% block description %}What clients and collaborators say about working together.{% endblock %}
+{% block title %}Testimonials · {{ site_profile.full_name if site_profile else site_name }}{% endblock %}
+{% block description %}What clients, collaborators and teammates say about working together.{% endblock %}
+{% block body_class %}page-testimonials{% endblock %}
 
-{% block extra_css %}
-<style>
-    .testimonials-header {
-        padding: var(--spacing-xl) 0 var(--spacing-lg);
-    }
-
-    .testimonials-header-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: var(--font-size-sm);
-        font-weight: 600;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        color: var(--ui-primary, #0f766e);
-        margin-bottom: var(--spacing-sm);
-    }
-
-    .testimonials-header-title {
-        font-size: var(--font-size-3xl, 2.25rem);
-        font-weight: 700;
-        color: var(--ui-text);
-        margin-bottom: var(--spacing-sm);
-    }
-
-    .testimonials-header-description {
-        color: var(--ui-text-2);
-        max-width: 60ch;
-        margin-bottom: var(--spacing-lg);
-    }
-
-    /* Stats strip */
-    .testimonials-stats {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--spacing-xl);
-        padding: var(--spacing-lg) 0;
-        border-top: 1px solid var(--ui-border, #dbe3ec);
-        border-bottom: 1px solid var(--ui-border, #dbe3ec);
-        margin-bottom: var(--spacing-xl);
-    }
-
-    .stat-block {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .stat-block-number {
-        font-size: var(--font-size-2xl, 1.75rem);
-        font-weight: 700;
-        color: var(--ui-text);
-    }
-
-    .stat-block-label {
-        font-size: var(--font-size-sm);
-        color: var(--ui-muted);
-    }
-
-    .stat-block-number .stars {
-        color: #f59e0b;
-        font-size: var(--font-size-lg);
-    }
-
-    /* Grid */
-    .testimonials-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: var(--spacing-lg);
-    }
-
-    @media (max-width: 900px) {
-        .testimonials-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @media (max-width: 600px) {
-        .testimonials-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .testimonial-card {
-        display: flex;
-        flex-direction: column;
-        background: var(--ui-surface, #ffffff);
-        border: 1px solid var(--ui-border, #dbe3ec);
-        border-radius: var(--ui-radius, 8px);
-        padding: var(--spacing-lg);
-        transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-    }
-
-    .testimonial-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-    }
-
-    .testimonial-rating {
-        color: #f59e0b;
-        font-size: var(--font-size-base);
-        margin-bottom: var(--spacing-sm);
-        letter-spacing: 0.05em;
-    }
-
-    .testimonial-content {
-        color: var(--ui-text);
-        font-size: var(--font-size-sm);
-        line-height: 1.7;
-        flex: 1;
-        margin-bottom: var(--spacing-md);
-    }
-
-    .testimonial-content::before {
-        content: '\201C';
-        font-size: 1.4em;
-        color: var(--ui-primary, #0f766e);
-        line-height: 0;
-        vertical-align: -0.3em;
-        margin-right: 0.15em;
-    }
-
-    .testimonial-footer {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        padding-top: var(--spacing-md);
-        border-top: 1px solid var(--ui-border, #dbe3ec);
-    }
-
-    .testimonial-avatar {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        object-fit: cover;
-        flex-shrink: 0;
-    }
-
-    .testimonial-avatar-placeholder {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: var(--ui-primary, #0f766e);
-        color: #ffffff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 600;
-        flex-shrink: 0;
-    }
-
-    .testimonial-client-name {
-        font-size: var(--font-size-sm);
-        font-weight: 600;
-        color: var(--ui-text);
-    }
-
-    .testimonial-client-role {
-        font-size: var(--font-size-xs);
-        color: var(--ui-muted);
-    }
-
-    .testimonials-empty {
-        text-align: center;
-        padding: var(--spacing-xl) 0;
-        color: var(--ui-muted);
-    }
-
-    .testimonials-cta {
-        text-align: center;
-        padding: var(--spacing-xl) 0;
-        margin-top: var(--spacing-xl);
-        border-top: 1px solid var(--ui-border, #dbe3ec);
-    }
-
-    .testimonials-cta p {
-        color: var(--ui-text-2);
-        margin-bottom: var(--spacing-md);
-    }
-
-    .pagination {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.4rem;
-        margin-top: var(--spacing-xl);
-    }
-
-    .pagination a,
-    .pagination span {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 2.25rem;
-        height: 2.25rem;
-        padding: 0 0.5rem;
-        border-radius: var(--ui-radius, 8px);
-        border: 1px solid var(--ui-border, #dbe3ec);
-        text-decoration: none;
-        color: var(--ui-text-2);
-        font-size: var(--font-size-sm);
-        font-weight: 500;
-        transition: all var(--transition-fast);
-    }
-
-    .pagination a:hover {
-        border-color: var(--ui-primary, #0f766e);
-        color: var(--ui-primary, #0f766e);
-    }
-
-    .pagination .current {
-        background: var(--ui-primary, #0f766e);
-        border-color: var(--ui-primary, #0f766e);
-        color: #ffffff;
-    }
-
-    .pagination .disabled {
-        opacity: 0.4;
-        pointer-events: none;
-    }
-</style>
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/testimonials.css') }}">
 {% endblock %}
 
 {% block content %}
-<section class="testimonials-header" aria-label="Testimonials introduction">
-    <div class="container">
-        <div class="testimonials-header-label">
-            <span class="label-dot"></span>
-            Feedback
-        </div>
-        <h1 class="testimonials-header-title">Testimonials</h1>
-        <p class="testimonials-header-description">
-            What clients, collaborators, and teammates have said about working together.
-        </p>
+{% set total_pages = ((total - 1) // per_page) + 1 if total > 0 else 1 %}
 
-        {% if stats %}
-        <div class="testimonials-stats">
-            <div class="stat-block">
-                <span class="stat-block-number">{{ stats.approved }}</span>
-                <span class="stat-block-label">Testimonials</span>
-            </div>
-            <div class="stat-block">
-                <span class="stat-block-number">
-                    {{ stats.average_rating }} <span class="stars">&#9733;</span>
-                </span>
-                <span class="stat-block-label">Average rating</span>
-            </div>
-            <div class="stat-block">
-                <span class="stat-block-number">{{ stats.featured }}</span>
-                <span class="stat-block-label">Featured</span>
-            </div>
+{% call ui.page_hero('Kind words from people I’ve built with.', lead='Feedback from clients, collaborators, and teammates on what it was like to work together.', eyebrow='Testimonials') %}
+<a href="{{ url_for('app.submit_testimonial') }}" class="btn btn--primary">{{ ui.icon('message') }} Share your experience</a>
+{% endcall %}
+
+{% if stats and stats.approved %}
+<div class="container">
+    <div class="rating-summary" data-reveal>
+        <div class="rating-summary__score">
+            <span data-count="{{ '%.1f'|format(stats.average_rating or 0) }}">{{ '%.1f'|format(stats.average_rating or 0) }}</span>
+            {{ ui.stars(((stats.average_rating or 0)|round)|int) }}
         </div>
-        {% endif %}
+        <div class="stats">
+            {{ ui.stat(stats.approved, 'Testimonials') }}
+            {{ ui.stat(stats.featured, 'Featured') }}
+        </div>
     </div>
-</section>
+</div>
+{% endif %}
 
-<section aria-label="Testimonial list">
+<section class="section section--sm" aria-label="Testimonials">
     <div class="container">
         {% if testimonials %}
-        <div class="testimonials-grid">
+        <div class="quote-wall">
             {% for t in testimonials %}
-            <article class="testimonial-card">
-                <div class="testimonial-rating" aria-label="{{ t.rating }} out of 5 stars">
-                    {{ t.rating_stars }}
-                </div>
-                <p class="testimonial-content">{{ t.content }}</p>
-                <div class="testimonial-footer">
-                    {% if t.client_avatar_url %}
-                    <img src="{{ t.client_avatar_url }}" alt="{{ t.client_name }}" class="testimonial-avatar">
-                    {% else %}
-                    <div class="testimonial-avatar-placeholder">{{ t.client_name[0] | upper }}</div>
-                    {% endif %}
-                    <div>
-                        <div class="testimonial-client-name">{{ t.client_name }}</div>
+            <figure class="quote{% if t.is_featured %} quote--featured{% endif %}" data-reveal>
+                {{ ui.icon('quote', 'quote__mark') }}
+                {% if t.rating %}{{ ui.stars(t.rating) }}{% endif %}
+                <blockquote class="quote__text"><p>{{ t.content }}</p></blockquote>
+                <figcaption class="quote__by">
+                    <span class="avatar avatar--md">
+                        {% if t.client_avatar_url %}<img src="{{ t.client_avatar_url|media_url }}" alt="" width="40" height="40" loading="lazy">{% else %}{{ t.client_name[:1]|upper }}{% endif %}
+                    </span>
+                    <span>
+                        <strong>{{ t.client_name }}</strong>
                         {% if t.client_position or t.client_company %}
-                        <div class="testimonial-client-role">
-                            {{ t.client_position }}{% if t.client_position and t.client_company %}, {% endif %}{{
-                            t.client_company }}
-                        </div>
+                        <span>{{ t.client_position }}{% if t.client_position and t.client_company %}, {% endif %}{{ t.client_company }}</span>
                         {% endif %}
-                    </div>
-                </div>
-            </article>
+                    </span>
+                </figcaption>
+            </figure>
             {% endfor %}
         </div>
-
-        {% set total_pages = ((total - 1) // per_page) + 1 if total > 0 else 1 %}
-        {% if total_pages > 1 %}
-        <nav class="pagination" aria-label="Testimonials pagination">
-            <a href="{{ url_for('app.testimonials', page=page-1) }}" class="{% if page <= 1 %}disabled{% endif %}"
-                aria-label="Previous page">&larr;</a>
-
-            {% for p in range(1, total_pages + 1) %}
-            {% if p == page %}
-            <span class="current" aria-current="page">{{ p }}</span>
-            {% else %}
-            <a href="{{ url_for('app.testimonials', page=p) }}">{{ p }}</a>
-            {% endif %}
-            {% endfor %}
-
-            <a href="{{ url_for('app.testimonials', page=page+1) }}"
-                class="{% if page >= total_pages %}disabled{% endif %}" aria-label="Next page">&rarr;</a>
-        </nav>
-        {% endif %}
+        {{ ui.pagination('app.testimonials', page, total_pages, label='Testimonial pages') }}
         {% else %}
-        <div class="testimonials-empty">
-            <p>No testimonials yet — be the first to share your experience.</p>
-        </div>
+        {{ ui.empty_state('No testimonials yet', 'Worked together on something? Yours could be the first.', icon_name='message', action_url=url_for('app.submit_testimonial'), action_label='Share your experience') }}
         {% endif %}
-
-        <div class="testimonials-cta">
-            <p>Worked together on a project?</p>
-            <a href="{{ url_for('app.submit_testimonial') }}" class="btn btn-primary btn-large">
-                Share Your Experience
-            </a>
-        </div>
     </div>
 </section>
+
+{{ ui.cta_band('Worked together on a project?', 'A few sentences about the experience genuinely helps — and I’d love to hear how it went.', eyebrow='Your turn', action_label='Get in touch', profile=site_profile) }}
 {% endblock %}

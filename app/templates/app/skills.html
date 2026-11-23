@@ -1,73 +1,62 @@
 {% extends 'app/base.html' %}
+{% import 'app/components/ui.html' as ui with context %}
 
-{% block title %}Skills · {{ profile.full_name if profile else site_name if site_name else 'Portfolio' }}{% endblock %}
+{% block title %}Skills · {{ site_profile.full_name if site_profile else site_name }}{% endblock %}
+{% block description %}Technical skills, tools and proficiency across the stack.{% endblock %}
+{% block body_class %}page-career{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/career.css') }}">
+{% endblock %}
 
 {% block content %}
-<section class="page-header">
-    <div class="container">
-        <h1 class="page-title">Skills</h1>
-        <p class="page-subtitle">Engineering expertise and technical competencies.</p>
-    </div>
-</section>
+{% call ui.page_hero('Skills & tools', lead='The technologies I reach for, grouped by discipline — with an honest read on depth.', eyebrow='Capabilities', crumb_url=url_for('app.about'), crumb_label='About') %}
+<a href="{{ url_for('app.projects') }}" class="btn">See them in use {{ ui.icon('arrow') }}</a>
+{% endcall %}
 
-<section class="skills-section">
+<section class="section" aria-label="Skills">
     <div class="container">
-        {% if stats and stats.total > 0 %}
-            <div class="skills-stats">
-                <div class="stat-card">
-                    <span class="stat-number">{{ stats.total }}</span>
-                    <span class="stat-label">Total Skills</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-number">{{ stats.categories|length }}</span>
-                    <span class="stat-label">Categories</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-number">{{ stats.average|round(0)|int }}%</span>
-                    <span class="stat-label">Average Proficiency</span>
-                </div>
-            </div>
+        {% if stats and stats.total %}
+        <div class="stats career-stats" data-reveal>
+            {{ ui.stat(stats.total, 'Skills') }}
+            {{ ui.stat(stats.categories|length, 'Disciplines') }}
+            {% if stats.average %}{{ ui.stat(stats.average|round|int, 'Average proficiency', suffix='%') }}{% endif %}
+        </div>
         {% endif %}
 
-        <div class="skills-grid">
-            {% if categories %}
-                {% for category in categories %}
-                    <div class="skill-category">
-                        <h2 class="skill-category-title">{{ category }}</h2>
-                        <div class="skill-list">
-                            {% for skill in skills %}
-                                {% if skill.category == category %}
-                                    <div class="skill-item">
-                                        <div class="skill-info">
-                                            <span class="skill-name">
-                                                {% if skill.icon_class %}
-                                                    <i class="{{ skill.icon_class }}"></i>
-                                                {% endif %}
-                                                {{ skill.name }}
-                                            </span>
-                                            {% if skill.years_experience %}
-                                                <span class="skill-years">{{ skill.years_experience }} years</span>
-                                            {% endif %}
-                                        </div>
-                                        {% if skill.proficiency_percentage %}
-                                            <div class="skill-bar">
-                                                <div class="skill-bar-fill" style="width: {{ skill.proficiency_percentage }}%;">
-                                                    <span class="skill-percentage">{{ skill.proficiency_percentage }}%</span>
-                                                </div>
-                                            </div>
-                                        {% endif %}
-                                    </div>
-                                {% endif %}
-                            {% endfor %}
+        {% if categories %}
+        <div class="skill-matrix">
+            {% for category in categories %}
+            {% set items = skills|selectattr('category', 'equalto', category)|list %}
+            <section class="skill-panel" aria-labelledby="cat-{{ loop.index }}" data-reveal>
+                <header class="skill-panel__head">
+                    <h2 id="cat-{{ loop.index }}">{{ category }}</h2>
+                    <span class="label">{{ items|length }} {{ 'skill' if items|length == 1 else 'skills' }}</span>
+                </header>
+                <ul class="skill-rows" role="list">
+                    {% for skill in items %}
+                    <li class="skill-row">
+                        <div class="skill-row__top">
+                            <span class="skill-row__name">{{ skill.name }}</span>
+                            <span class="skill-row__meta">
+                                {% if skill.years %}{{ skill.years }} yr{{ 's' if skill.years != 1 }}{% endif %}
+                                {% if skill.level %}<span class="skill-row__level">{{ skill.level }}</span>{% endif %}
+                            </span>
                         </div>
-                    </div>
-                {% endfor %}
-            {% else %}
-                <div class="empty-state">
-                    <p>No skills added yet.</p>
-                </div>
-            {% endif %}
+                        {% if skill.proficiency %}
+                        <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ skill.proficiency }}" aria-label="{{ skill.name }} proficiency">
+                            <div class="meter__fill" style="--value: {{ skill.proficiency }}%"></div>
+                        </div>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+            {% endfor %}
         </div>
+        {% else %}
+        {{ ui.empty_state('No skills listed yet', icon_name='code') }}
+        {% endif %}
     </div>
 </section>
 {% endblock %}

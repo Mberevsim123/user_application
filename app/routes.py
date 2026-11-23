@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
 
-from flask import render_template, request, current_app, abort, Blueprint, redirect, send_file, send_from_directory, url_for
+from flask import render_template, request, current_app, abort, Blueprint, redirect, send_file, send_from_directory, url_for, g
 from markupsafe import Markup
 from app.database.db import db
 from app.services.profile_service import ProfileService
@@ -68,6 +68,24 @@ def _public_media_url(value):
         return '/' + normalized[normalized.index(static_marker):]
 
     return '/' + normalized
+
+
+@app_bp.app_template_filter('media_url')
+def media_url_filter(value):
+    """Resolve any stored media path (upload path, /media URL, absolute URL) to a public URL."""
+    return _public_media_url(value)
+
+
+@app_bp.app_context_processor
+def inject_site_profile():
+    """Expose the portfolio owner's profile to every template (navbar, footer, page titles)."""
+    if 'site_profile' not in g:
+        try:
+            g.site_profile = ProfileService.get_profile(db.session)
+        except Exception:  # e.g. database unavailable while rendering an error page
+            current_app.logger.exception('Could not load site profile for template context')
+            g.site_profile = None
+    return {'site_profile': g.site_profile}
 
 
 def _local_media_path(value):
@@ -246,7 +264,6 @@ def about():
                            certifications=certifications,
                            skills=skills,
                            testimonials=testimonials,
-                           profile_image_url=_public_media_url(profile.avatar_url if profile else None),
                            **_resume_context(profile))
 
 

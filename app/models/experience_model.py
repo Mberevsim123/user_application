@@ -35,8 +35,8 @@ class Experience(db.Model, TimestampMixin):
     is_current = Column(Boolean, default=False, nullable=False, index=True)
 
     description = Column(Text, nullable=False)
-    achievements = Column(Text, nullable=True)  # JSON encoded list
-    technologies = Column(Text, nullable=True)  # JSON encoded list
+    achievements = Column(Text, nullable=True)  
+    technologies = Column(Text, nullable=True)  
 
     display_order = Column(Integer, default=0, index=True)
 

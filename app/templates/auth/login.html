@@ -1,120 +1,32 @@
 {% extends 'app/base.html' %}
+{% import 'app/components/ui.html' as ui with context %}
 
-{% block title %}Login · {{ site_name }}{% endblock %}
+{% block title %}Sign in · {{ site_profile.full_name if site_profile else site_name }}{% endblock %}
+{% block body_class %}page-auth{% endblock %}
 
-{% block content %}
-<div class="auth-page">
-    <div class="container">
-        <div class="auth-container">
-            <div class="auth-card">
-                <div class="auth-header">
-                    <div class="auth-logo">
-                        <span class="logo-text">{{ site_name }}</span>
-                        <span class="logo-dot"></span>
-                    </div>
-                    <h1 class="auth-title">Welcome Back</h1>
-                    <p class="auth-subtitle">Sign in to your account to continue</p>
-                </div>
-
-                <form method="POST" action="{{ url_for('auth.login') }}" class="auth-form" novalidate>
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
-
-                    <div class="form-group">
-                        <label for="username" class="form-label">Username or Email</label>
-                        <input type="text" id="username" name="username" class="form-input"
-                               placeholder="Enter your username or email" required autofocus>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" id="password" name="password" class="form-input"
-                               placeholder="Enter your password" required>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-large btn-full">
-                        Sign In
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M5 12h14M12 5l7 7-7 7"/>
-                        </svg>
-                    </button>
-                </form>
-
-                <div class="auth-footer">
-                    <p class="auth-help">
-                        Need help? Contact the system administrator.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/system.css') }}">
 {% endblock %}
 
-{% block extra_css %}
-<style>
-    .auth-page {
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--bg-primary);
-        padding: var(--spacing-lg);
-    }
-
-    .auth-container {
-        width: 100%;
-        max-width: 400px;
-    }
-
-    .auth-card {
-        background: var(--bg-secondary);
-        border: 1px solid var(--border-color);
-        border-radius: var(--border-radius-lg);
-        padding: var(--spacing-2xl);
-    }
-
-    .auth-header {
-        text-align: center;
-        margin-bottom: var(--spacing-xl);
-    }
-
-    .auth-logo {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--spacing-sm);
-        font-size: var(--font-size-xl);
-        font-weight: 600;
-        color: var(--text-primary);
-        margin-bottom: var(--spacing-md);
-    }
-
-    .auth-title {
-        font-size: var(--font-size-2xl);
-        font-weight: 700;
-        margin-bottom: var(--spacing-xs);
-    }
-
-    .auth-subtitle {
-        color: var(--text-secondary);
-        font-size: var(--font-size-base);
-    }
-
-    .auth-form {
-        display: flex;
-        flex-direction: column;
-        gap: var(--spacing-lg);
-    }
-
-    .auth-footer {
-        margin-top: var(--spacing-xl);
-        text-align: center;
-        padding-top: var(--spacing-lg);
-        border-top: 1px solid var(--border-color);
-    }
-
-    .auth-help {
-        font-size: var(--font-size-sm);
-        color: var(--text-muted);
-    }
-</style>
+{% block content %}
+<section class="auth" aria-labelledby="auth-title">
+    <div class="card auth__card">
+        <span class="icon-tile">{{ ui.icon('lock') }}</span>
+        <h1 class="auth__title" id="auth-title">Welcome back</h1>
+        <p class="auth__lead">Sign in to manage your portfolio.</p>
+        <form class="form" method="POST" action="{{ url_for('auth.login') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+            <div class="field">
+                <label class="field__label" for="username">Username or email</label>
+                <input class="input" type="text" id="username" name="username" required autofocus autocomplete="username">
+            </div>
+            <div class="field">
+                <label class="field__label" for="password">Password</label>
+                <input class="input" type="password" id="password" name="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn--primary btn--lg btn--block">Sign in {{ ui.icon('arrow') }}</button>
+        </form>
+        <p class="auth__help">Need help? Contact the site administrator.</p>
+    </div>
+</section>
 {% endblock %}

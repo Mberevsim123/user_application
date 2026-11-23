@@ -1,266 +1,128 @@
 {% extends 'app/base.html' %}
+{% import 'app/components/ui.html' as ui with context %}
 
-{% block title %}{{ project.title }} · {{ profile.full_name if profile else site_name if site_name else 'Portfolio' }}{% endblock %}
-
+{% block title %}{{ project.title }} · {{ site_profile.full_name if site_profile else site_name }}{% endblock %}
 {% block description %}{{ project.summary }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block body_class %}page-work page-case{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/work.css') }}">
+{% endblock %}
 
 {% block content %}
-<section class="project-detail">
+{% set cover = project.featured_image_url|media_url %}
+{% set stack = project.tech_stack %}
+{% set tags = project.tags.all() %}
+{% set images = project.images.all() %}
+
+<header class="page-hero">
     <div class="container">
-        <!-- Header -->
-        <div class="project-detail-header">
-            <div class="project-detail-meta">
-                <span class="project-detail-status">{{ project.status }}</span>
-                {% if project.completion_date %}
-                    <span class="project-detail-date">{{ project.completion_date.strftime('%B %Y') }}</span>
-                {% endif %}
+        <a class="page-hero__crumb" href="{{ url_for('app.projects') }}">{{ ui.icon('arrow-left') }} All work</a>
+        <div class="page-hero__inner">
+            <div>
+                <p class="eyebrow">Case study</p>
+                <h1 class="page-hero__title">{{ project.title }}</h1>
+                <p class="page-hero__lead">{{ project.summary }}</p>
             </div>
-            <h1 class="project-detail-title">{{ project.title }}</h1>
-            <p class="project-detail-summary">{{ project.summary }}</p>
+            {% if project.live_demo_url or project.github_url %}
+            <div class="page-hero__aside">
+                {% if project.live_demo_url %}<a href="{{ project.live_demo_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--primary">Live site {{ ui.icon('arrow-up-right') }}</a>{% endif %}
+                {% if project.github_url %}<a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="btn">{{ ui.icon('github') }} Source</a>{% endif %}
+            </div>
+            {% endif %}
         </div>
 
-        <!-- Featured Image -->
-        {% if project.featured_image_url %}
-            <div class="project-detail-image">
-                <img src="{{ project.featured_image_url }}" alt="{{ project.title }}" width="1200" height="600" loading="lazy">
-            </div>
-        {% endif %}
+        <dl class="case-hero__meta">
+            <div><dt>Status</dt><dd>{{ project.status|replace('_', ' ')|title }}</dd></div>
+            <div><dt>Year</dt><dd>{{ project.completion_date.strftime('%Y') if project.completion_date else 'Ongoing' }}</dd></div>
+            <div><dt>Team</dt><dd>{% if project.team_size %}{{ project.team_size }} {{ 'person' if project.team_size == 1 else 'people' }}{% else %}Solo{% endif %}</dd></div>
+            <div><dt>{% if project.estimated_hours %}Effort{% else %}Stack{% endif %}</dt><dd>{% if project.estimated_hours %}{{ project.estimated_hours }} hrs{% else %}{{ stack|length }} technologies{% endif %}</dd></div>
+        </dl>
+    </div>
+</header>
 
-        <!-- Content Grid -->
-        <div class="project-detail-grid">
-            <!-- Main Content -->
-            <div class="project-detail-content">
-                <div class="project-detail-section">
-                    <h2>Overview</h2>
-                    <p>{{ project.description }}</p>
-                </div>
+<div class="container">
+    {% if cover %}
+    <figure class="case-cover" data-reveal="scale">
+        <img src="{{ cover }}" alt="{{ project.featured_image_alt or project.title }}" width="1600" height="900" fetchpriority="high">
+    </figure>
+    {% endif %}
+</div>
 
-                {% if project.skills %}
-                    <div class="project-detail-section">
-                        <h2>Technology Stack</h2>
-                        <div class="tech-stack-list">
-                            {% for skill in project.skills %}
-                                <span class="tech-stack-item">{{ skill.name }}</span>
-                            {% endfor %}
-                        </div>
-                    </div>
-                {% endif %}
+<section class="section" aria-label="Case study">
+    <div class="container case-layout">
+        <div>
+            <section class="case-section" data-reveal>
+                <p class="eyebrow">Overview</p>
+                <div class="prose case-overview">{{ project.description }}</div>
+            </section>
 
-                {% if project.tags.count() %}
-                    <div class="project-detail-section">
-                        <h2>Project Tags</h2>
-                        <div class="tech-stack-list project-detail-tags">
-                            {% for tag in project.tags %}
-                                <span class="tech-stack-item project-detail-tag" {% if tag.color %}style="--tag-color: {{ tag.color }}"{% endif %}>{{ tag.name }}</span>
-                            {% endfor %}
-                        </div>
-                    </div>
-                {% endif %}
-
-                <!-- Image Gallery -->
-                {% if project.images %}
-                    <div class="project-detail-section">
-                        <h2>Gallery</h2>
-                        <div class="project-gallery">
-                            {% for image in project.images %}
-                                <figure class="gallery-item">
-                                    <img src="{{ image.image_url }}" alt="{{ image.alt_text or project.title }}" width="1200" height="600" loading="lazy">
-                                    {% if image.caption %}
-                                        <figcaption>{{ image.caption }}</figcaption>
-                                    {% endif %}
-                                </figure>
-                            {% endfor %}
-                        </div>
-                    </div>
-                {% endif %}
-            </div>
-
-            <!-- Sidebar -->
-            <div class="project-detail-sidebar">
-                <div class="sidebar-card">
-                    <h3>Project Links</h3>
-                    <ul class="sidebar-links">
-                        {% if project.live_demo_url %}
-                            <li>
-                                <a href="{{ project.live_demo_url }}" target="_blank" rel="noopener">
-                                    <span aria-hidden="true">Live</span> Live Demo
-                                </a>
-                            </li>
-                        {% endif %}
-                        {% if project.github_url %}
-                            <li>
-                                <a href="{{ project.github_url }}" target="_blank" rel="noopener">
-                                    <span aria-hidden="true">Code</span> GitHub Repository
-                                </a>
-                            </li>
-                        {% endif %}
-                        {% if project.documentation_url %}
-                            <li>
-                                <a href="{{ project.documentation_url }}" target="_blank" rel="noopener">
-                                    <span aria-hidden="true">Docs</span> Documentation
-                                </a>
-                            </li>
-                        {% endif %}
-                    </ul>
-                </div>
-
-                <div class="sidebar-card">
-                    <h3>Project Details</h3>
-                    <ul class="sidebar-details">
-                        <li><span class="detail-label">Status</span> <span class="detail-value">{{ project.status|title }}</span></li>
-                        {% if project.completion_date %}
-                            <li><span class="detail-label">Completed</span> <span class="detail-value">{{ project.completion_date.strftime('%B %Y') }}</span></li>
-                        {% endif %}
-                        {% if project.estimated_hours %}
-                            <li><span class="detail-label">Estimated Hours</span> <span class="detail-value">{{ project.estimated_hours }}</span></li>
-                        {% endif %}
-                        {% if project.team_size %}
-                            <li><span class="detail-label">Team Size</span> <span class="detail-value">{{ project.team_size }}</span></li>
-                        {% endif %}
-                        {% if project.difficulty %}
-                            <li><span class="detail-label">Difficulty</span> <span class="detail-value">{{ project.difficulty }}</span></li>
-                        {% endif %}
-                    </ul>
-                </div>
-            </div>
-        </div>
-
-        <!-- Related Projects -->
-        {% if related %}
-            <section class="related-projects">
-                <h2 class="related-projects-title">Related Projects</h2>
-                <div class="related-projects-grid">
-                    {% for rel in related %}
-                        <article class="related-project-card">
-                            <a href="{{ url_for('app.project_detail', slug=rel.slug) }}">
-                                {% if rel.featured_image_url %}
-                                    <img src="{{ rel.featured_image_url }}" alt="{{ rel.title }}" width="1200" height="750" loading="lazy">
-                                {% endif %}
-                                <h4>{{ rel.title }}</h4>
-                                <p>{{ rel.summary|truncate(100) }}</p>
-                            </a>
-                        </article>
+            {% if images %}
+            <section class="case-section" aria-label="Gallery">
+                <p class="eyebrow" data-reveal>Gallery</p>
+                <div class="gallery">
+                    {% for image in images %}
+                    <figure data-reveal>
+                        <img src="{{ image.image_url|media_url }}" alt="{{ image.alt_text or project.title }}" width="1200" height="750" loading="lazy">
+                        {% if image.caption %}<figcaption>{{ image.caption }}</figcaption>{% endif %}
+                    </figure>
                     {% endfor %}
                 </div>
             </section>
-        {% endif %}
+            {% endif %}
+        </div>
+
+        <aside class="case-aside" aria-label="Project details">
+            {% if project.live_demo_url or project.github_url or project.documentation_url %}
+            <div class="card card--pad" data-reveal>
+                <span class="label">Links</span>
+                <div class="case-links">
+                    {% if project.live_demo_url %}<a href="{{ project.live_demo_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--sm">Live demo {{ ui.icon('arrow-up-right') }}</a>{% endif %}
+                    {% if project.github_url %}<a href="{{ project.github_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--sm">Repository {{ ui.icon('arrow-up-right') }}</a>{% endif %}
+                    {% if project.documentation_url %}<a href="{{ project.documentation_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--sm">Documentation {{ ui.icon('arrow-up-right') }}</a>{% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if stack %}
+            <div class="card card--pad" data-reveal>
+                <span class="label">Technology</span>
+                <ul class="chips" role="list">{% for tech in stack %}<li class="chip">{{ tech }}</li>{% endfor %}</ul>
+            </div>
+            {% endif %}
+
+            {% if tags %}
+            <div class="card card--pad" data-reveal>
+                <span class="label">Topics</span>
+                <ul class="chips" role="list">
+                    {% for tag in tags %}<li class="chip chip--tag" {% if tag.color %}style="--tag-color: {{ tag.color }}"{% endif %}>{{ tag.name }}</li>{% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if project.difficulty %}
+            <div class="card card--pad" data-reveal>
+                <dl class="facts">
+                    <div><dt>Complexity</dt><dd>{{ project.difficulty|title }}</dd></div>
+                    {% if project.completion_date %}<div><dt>Completed</dt><dd>{{ project.completion_date.strftime('%B %Y') }}</dd></div>{% endif %}
+                </dl>
+            </div>
+            {% endif %}
+        </aside>
     </div>
 </section>
-{% endblock %}
 
-{% block extra_css %}
-<style>
-    .project-detail {
-        padding: calc(var(--nav-height) + clamp(2rem, 4vw, 3rem)) 0 var(--spacing-3xl);
-    }
+{% if related %}
+<section class="section section--surface" aria-labelledby="related-title">
+    <div class="container">
+        {{ ui.section_head('More work', eyebrow='Related', link_url=url_for('app.projects'), link_label='All projects', id='related-title') }}
+        <div class="grid grid--3">
+            {% for rel in related[:3] %}{{ ui.project_card(rel) }}{% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
 
-    .project-detail .container {
-        max-width: 1060px;
-    }
-
-    .project-detail-header {
-        max-width: 780px;
-        margin: 0 0 var(--spacing-xl);
-        text-align: left;
-    }
-
-    .project-detail-meta {
-        justify-content: flex-start;
-    }
-
-    .project-detail-title {
-        max-width: 760px;
-        font-size: clamp(2.1rem, 4.8vw, 3.7rem);
-        line-height: 1.06;
-    }
-
-    .project-detail-summary {
-        max-width: 700px;
-        margin: 0;
-        font-size: clamp(1rem, 1.8vw, 1.16rem);
-        line-height: 1.72;
-    }
-
-    .project-detail-image {
-        max-width: 940px;
-        margin: 0 0 var(--spacing-xl);
-        border-radius: var(--ui-radius, var(--border-radius));
-        border: 1px solid var(--ui-border, var(--border-color));
-    }
-
-    .project-detail-image img {
-        aspect-ratio: 16 / 8;
-        object-fit: cover;
-    }
-
-    .project-detail-grid {
-        grid-template-columns: minmax(0, 700px) 270px;
-        gap: clamp(1.75rem, 4.5vw, 3rem);
-        max-width: 100%;
-        margin: 0;
-        justify-content: center;
-    }
-
-    .project-detail-content {
-        max-width: 700px;
-    }
-
-    .project-detail-section {
-        margin-bottom: 2rem;
-    }
-
-    .project-detail-section p {
-        color: var(--ui-text-2, var(--text-secondary));
-        font-size: 1rem;
-        line-height: 1.78;
-    }
-
-    .project-detail-sidebar {
-        position: sticky;
-        top: 96px;
-    }
-
-    .sidebar-card {
-        border-radius: var(--ui-radius, var(--border-radius));
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
-    }
-
-    .project-detail-tag {
-        border-color: color-mix(in srgb, var(--tag-color, var(--ui-primary)) 34%, var(--ui-border));
-        background: color-mix(in srgb, var(--tag-color, var(--ui-primary)) 10%, #ffffff);
-        color: var(--tag-color, var(--ui-primary));
-    }
-
-    @media (max-width: 920px) {
-        .project-detail-grid {
-            grid-template-columns: 1fr;
-            max-width: 700px;
-            margin-inline: auto;
-        }
-
-        .project-detail-header,
-        .project-detail-image {
-            max-width: 700px;
-            margin-inline: auto;
-        }
-
-        .project-detail-sidebar {
-            position: static;
-        }
-    }
-
-    @media (max-width: 640px) {
-        .project-detail {
-            padding-top: calc(var(--nav-height) + var(--spacing-lg));
-        }
-
-        .project-detail-meta {
-            flex-wrap: wrap;
-        }
-
-        .project-detail-title {
-            font-size: clamp(2rem, 10vw, 2.65rem);
-        }
-    }
-</style>
+{{ ui.cta_band('Building something similar?', 'Happy to walk through the architecture and decisions behind this project, or talk about what you’re working on.', profile=site_profile, flush_top=not related) }}
 {% endblock %}

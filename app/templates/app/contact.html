@@ -1,370 +1,92 @@
 {% extends 'app/base.html' %}
+{% import 'app/components/ui.html' as ui with context %}
 
-{% block title %}Contact · {{ profile.full_name if profile else site_name if site_name else 'Portfolio' }}{% endblock %}
+{% block title %}Contact · {{ site_profile.full_name if site_profile else site_name }}{% endblock %}
+{% block description %}Get in touch about engineering roles, product development, or technical collaboration.{% endblock %}
+{% block body_class %}page-contact{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/contact.css') }}">
+{% endblock %}
 
 {% block content %}
-<section class="page-header">
-    <div class="container">
-        <h1 class="page-title">Have a problem worth solving?</h1>
-        <p class="page-subtitle">Let’s discuss how we can build something great together.</p>
-    </div>
-</section>
+{% set data = form_data or {} %}
+{% set errs = errors or {} %}
+{% set methods = [
+    ('mail', 'Email', profile.email, 'mailto:' ~ profile.email),
+    ('phone', 'Phone', profile.phone, 'tel:' ~ profile.phone),
+    ('map-pin', 'Location', profile.location, None),
+    ('linkedin', 'LinkedIn', 'View profile' if profile.linkedin_url, profile.linkedin_url),
+    ('github', 'GitHub', 'View repositories' if profile.github_url, profile.github_url),
+    ('whatsapp', 'WhatsApp', 'Send a message' if profile.whatsapp_url, profile.whatsapp_url),
+] if profile else [] %}
 
-<section class="contact-section">
-    <div class="container">
-        <div class="contact-grid">
+<section class="section split">
+    <div class="container split__grid">
+        <div class="split__intro">
+            <p class="eyebrow">Contact</p>
+            <h1 class="page-hero__title">Have a problem worth solving?</h1>
+            <p class="page-hero__lead">
+                I’m interested in engineering roles, product builds, and meaningful collaborations.
+                Tell me a little about what you’re working on.
+            </p>
+            <p class="pill contact-response"><span class="status-dot" aria-hidden="true"></span> Usually replies within 1–2 days</p>
 
-            <div class="contact-info">
-                <h2 class="contact-info-title">Get in Touch</h2>
+            {% if methods %}
+            <ul class="contact-methods" role="list">
+                {% for icon_name, label, value, href in methods if value %}
+                <li>
+                    {% if href %}<a class="contact-method" href="{{ href }}" {% if href.startswith('http') %}target="_blank" rel="noopener noreferrer"{% endif %}>{% else %}<div class="contact-method">{% endif %}
+                        <span class="icon-tile">{{ ui.icon(icon_name) }}</span>
+                        <span class="contact-method__text"><span class="label">{{ label }}</span><span>{{ value }}</span></span>
+                        {% if href %}{{ ui.icon('arrow-up-right', 'contact-method__go') }}{% endif %}
+                    {% if href %}</a>{% else %}</div>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
 
-                <p class="contact-info-text">
-                    I'm always interested in hearing about new opportunities, interesting projects,
-                    and meaningful collaborations.
-                </p>
-
-                {% if profile %}
-                <div class="contact-methods">
-
-                    {# Email #}
-                    {% if profile.email %}
-                    <div class="contact-method">
-                        <span class="method-icon" aria-hidden="true">Email</span>
-
-                        <div class="method-details">
-                            <span class="method-label">Email</span>
-                            <a href="mailto:{{ profile.email }}" class="method-value">
-                                {{ profile.email }}
-                            </a>
-                        </div>
-                    </div>
-                    {% endif %}
-
-
-                    {# Location #}
-                    {% if profile.location %}
-                    <div class="contact-method">
-                        <span class="method-icon" aria-hidden="true">Place</span>
-
-                        <div class="method-details">
-                            <span class="method-label">Location</span>
-                            <span class="method-value">
-                                {{ profile.location }}
-                            </span>
-                        </div>
-                    </div>
-                    {% endif %}
-
-
-                    {# Primary Phone #}
-                    {% if profile.phone %}
-                    <div class="contact-method">
-                        <span class="method-icon" aria-hidden="true">Call</span>
-
-                        <div class="method-details">
-                            <span class="method-label">Phone</span>
-                            <a href="tel:{{ profile.phone }}" class="method-value">
-                                {{ profile.phone }}
-                            </a>
-                        </div>
-                    </div>
-                    {% endif %}
-
-
-                    {# Alternative Phone #}
-                    {% if profile.phone_alt %}
-                    <div class="contact-method">
-                        <span class="method-icon" aria-hidden="true">Call</span>
-
-                        <div class="method-details">
-                            <span class="method-label">Alternative Phone</span>
-                            <a href="tel:{{ profile.phone_alt }}" class="method-value">
-                                {{ profile.phone_alt }}
-                            </a>
-                        </div>
-                    </div>
-                    {% endif %}
-
-
-                    {# GitHub #}
-                    {% if profile.github_url %}
-                    <div class="contact-method">
-                        <span class="method-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path
-                                    d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.03-2.682-.103-.253-.447-1.27.098-2.646 0 0 .84-.269 2.75 1.025.8-.223 1.65-.334 2.5-.334.85 0 1.7.111 2.5.334 1.91-1.294 2.75-1.025 2.75-1.025.545 1.376.201 2.393.099 2.646.64.698 1.03 1.591 1.03 2.682 0 3.841-2.337 4.687-4.565 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.418 22 12c0-5.523-4.477-10-10-10z" />
-                            </svg>
-                        </span>
-
-                        <div class="method-details">
-                            <span class="method-label">GitHub</span>
-                            <a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer"
-                                class="method-value">
-                                View GitHub Profile
-                            </a>
-                        </div>
-                    </div>
-                    {% endif %}
-
-
-                    {# LinkedIn #}
-                    {% if profile.linkedin_url %}
-                    <div class="contact-method">
-                        <span class="method-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path
-                                    d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                                <rect x="2" y="9" width="4" height="12" />
-                                <circle cx="4" cy="4" r="2" />
-                            </svg>
-                        </span>
-
-                        <div class="method-details">
-                            <span class="method-label">LinkedIn</span>
-                            <a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer"
-                                class="method-value">
-                                View LinkedIn Profile
-                            </a>
-                        </div>
-                    </div>
-                    {% endif %}
-
-
-                    {# X / Twitter #}
-                    {% if profile.twitter_url %}
-                    <div class="contact-method">
-                        <span class="method-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M4 4l16 16M20 4L4 20" />
-                            </svg>
-                        </span>
-
-                        <div class="method-details">
-                            <span class="method-label">X / Twitter</span>
-                            <a href="{{ profile.twitter_url }}" target="_blank" rel="noopener noreferrer"
-                                class="method-value">
-                                View X Profile
-                            </a>
-                        </div>
-                    </div>
-                    {% endif %}
-
-
-                    {# Facebook #}
-                    {% if profile.facebook_url %}
-                    <div class="contact-method">
-                        <span class="method-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                            </svg>
-                        </span>
-
-                        <div class="method-details">
-                            <span class="method-label">Facebook</span>
-                            <a href="{{ profile.facebook_url }}" target="_blank" rel="noopener noreferrer"
-                                class="method-value">
-                                View Facebook Profile
-                            </a>
-                        </div>
-                    </div>
-                    {% endif %}
-
-
-                    {# WhatsApp #}
-                    {% if profile.whatsapp_url %}
-                    <div class="contact-method">
-                        <span class="method-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path
-                                    d="M21 11.5a8.38 8.38 0 0 1-.9 3.8A8.5 8.5 0 0 1 12.5 20a8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7A8.38 8.38 0 0 1 4 11.5a8.5 8.5 0 0 1 4.7-7.6A8.38 8.38 0 0 1 12.5 3h.5a8.48 8.48 0 0 1 8 8z" />
-                                <path d="M9.5 8.5c.5 2.5 2 4 4.5 5" />
-                            </svg>
-                        </span>
-
-                        <div class="method-details">
-                            <span class="method-label">WhatsApp</span>
-                            <a href="{{ profile.whatsapp_url }}" target="_blank" rel="noopener noreferrer"
-                                class="method-value">
-                                Message on WhatsApp
-                            </a>
-                        </div>
-                    </div>
-                    {% endif %}
-
-
-                    {# Instagram #}
-                    {% if profile.instagram_url %}
-                    <div class="contact-method">
-                        <span class="method-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                                <circle cx="12" cy="12" r="4" />
-                                <circle cx="18" cy="6" r="1" />
-                            </svg>
-                        </span>
-
-                        <div class="method-details">
-                            <span class="method-label">Instagram</span>
-                            <a href="{{ profile.instagram_url }}" target="_blank" rel="noopener noreferrer"
-                                class="method-value">
-                                View Instagram Profile
-                            </a>
-                        </div>
-                    </div>
-                    {% endif %}
-
-
-                    {# YouTube #}
-                    {% if profile.youtube_url %}
-                    <div class="contact-method">
-                        <span class="method-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <path
-                                    d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.4 19.5C5.12 20 12 20 12 20s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" />
-                                <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" />
-                            </svg>
-                        </span>
-
-                        <div class="method-details">
-                            <span class="method-label">YouTube</span>
-                            <a href="{{ profile.youtube_url }}" target="_blank" rel="noopener noreferrer"
-                                class="method-value">
-                                View YouTube Channel
-                            </a>
-                        </div>
-                    </div>
-                    {% endif %}
-
-
-                    {# Website #}
-                    {% if profile.website_url %}
-                    <div class="contact-method">
-                        <span class="method-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2">
-                                <circle cx="12" cy="12" r="10" />
-                                <line x1="2" y1="12" x2="22" y2="12" />
-                                <path
-                                    d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                            </svg>
-                        </span>
-
-                        <div class="method-details">
-                            <span class="method-label">Website</span>
-                            <a href="{{ profile.website_url }}" target="_blank" rel="noopener noreferrer"
-                                class="method-value">
-                                Visit Website
-                            </a>
-                        </div>
-                    </div>
-                    {% endif %}
-
-                </div>
-                {% endif %}
+        <div class="card split__panel">
+            {% if success %}
+            <div class="success">
+                <span class="icon-tile">{{ ui.icon('check') }}</span>
+                <h2>Message sent</h2>
+                <p>Thanks for reaching out — I’ll get back to you soon. A confirmation has been sent to your inbox.</p>
+                <a href="{{ url_for('app.projects') }}" class="btn">Browse my work {{ ui.icon('arrow') }}</a>
             </div>
-
-
-            <div class="contact-form-wrapper">
-                {% if success %}
-                <div class="form-success" role="alert">
-                    <span class="success-icon" aria-hidden="true">Sent</span>
-                    <span>
-                        Your message has been sent successfully.
-                        I'll get back to you soon.
-                    </span>
+            {% else %}
+            <form class="form" method="POST" action="{{ url_for('app.contact') }}" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+                <div>
+                    <h2 class="contact-form__title">Send a message</h2>
+                    <p class="field__hint">All fields are required.</p>
                 </div>
-
-                {% else %}
-
-                <form class="contact-form" method="POST" action="{{ url_for('app.contact') }}" novalidate>
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
-
-
-                    <div class="form-group">
-                        <label for="name" class="form-label">
-                            Name <span class="required">*</span>
-                        </label>
-
-                        <input type="text" id="name" name="name" class="form-input" placeholder="Your name" required
-                            value="{{ form_data.name if form_data else '' }}" aria-describedby="name-error">
-
-                        {% if errors and errors.name %}
-                        <span id="name-error" class="form-error">
-                            {{ errors.name }}
-                        </span>
-                        {% endif %}
+                <div class="form__row">
+                    {% for name, label, type, auto, placeholder in [('name', 'Name', 'text', 'name', 'Your name'), ('email', 'Email', 'email', 'email', 'you@company.com')] %}
+                    <div class="field">
+                        <label class="field__label" for="{{ name }}">{{ label }}</label>
+                        <input class="input" type="{{ type }}" id="{{ name }}" name="{{ name }}" required autocomplete="{{ auto }}" placeholder="{{ placeholder }}"
+                            value="{{ data[name] or '' }}" {% if errs[name] %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
+                        {% if errs[name] %}<p class="field__error" id="{{ name }}-error">{{ errs[name] }}</p>{% endif %}
                     </div>
-
-
-                    <div class="form-group">
-                        <label for="email" class="form-label">
-                            Email <span class="required">*</span>
-                        </label>
-
-                        <input type="email" id="email" name="email" class="form-input" placeholder="your@email.com"
-                            required value="{{ form_data.email if form_data else '' }}" aria-describedby="email-error">
-
-                        {% if errors and errors.email %}
-                        <span id="email-error" class="form-error">
-                            {{ errors.email }}
-                        </span>
-                        {% endif %}
-                    </div>
-
-
-                    <div class="form-group">
-                        <label for="subject" class="form-label">
-                            Subject <span class="required">*</span>
-                        </label>
-
-                        <input type="text" id="subject" name="subject" class="form-input"
-                            placeholder="What's this about?" required
-                            value="{{ form_data.subject if form_data else '' }}" aria-describedby="subject-error">
-
-                        {% if errors and errors.subject %}
-                        <span id="subject-error" class="form-error">
-                            {{ errors.subject }}
-                        </span>
-                        {% endif %}
-                    </div>
-
-
-                    <div class="form-group">
-                        <label for="message" class="form-label">
-                            Message <span class="required">*</span>
-                        </label>
-
-                        <textarea id="message" name="message" class="form-input" rows="6" required
-                            placeholder="Tell me about your project or opportunity..."
-                            aria-describedby="message-error">{{ form_data.message if form_data else '' }}</textarea>
-
-                        {% if errors and errors.message %}
-                        <span id="message-error" class="form-error">
-                            {{ errors.message }}
-                        </span>
-                        {% endif %}
-                    </div>
-
-
-                    <button type="submit" class="btn btn-primary btn-large btn-full">
-                        Send Message
-
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" aria-hidden="true">
-                            <path d="M5 12h14M12 5l7 7-7 7" />
-                        </svg>
-                    </button>
-                </form>
-
-                {% endif %}
-            </div>
-
+                    {% endfor %}
+                </div>
+                <div class="field">
+                    <label class="field__label" for="subject">Subject</label>
+                    <input class="input" type="text" id="subject" name="subject" required placeholder="Role, project, or question"
+                        value="{{ data.subject or '' }}" {% if errs.subject %}aria-invalid="true" aria-describedby="subject-error"{% endif %}>
+                    {% if errs.subject %}<p class="field__error" id="subject-error">{{ errs.subject }}</p>{% endif %}
+                </div>
+                <div class="field">
+                    <label class="field__label" for="message">Message</label>
+                    <textarea class="input" id="message" name="message" rows="6" required placeholder="A little context about the opportunity or project…"
+                        {% if errs.message %}aria-invalid="true" aria-describedby="message-error"{% endif %}>{{ data.message or '' }}</textarea>
+                    {% if errs.message %}<p class="field__error" id="message-error">{{ errs.message }}</p>{% endif %}
+                </div>
+                <button type="submit" class="btn btn--primary btn--lg btn--block">Send message {{ ui.icon('arrow') }}</button>
+            </form>
+            {% endif %}
         </div>
     </div>
 </section>

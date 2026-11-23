@@ -51,6 +51,25 @@ Procfile              Gunicorn process definition
 DEPLOYMENT.md         Deployment checklist
 ```
 
+## Public Site Front-End
+
+Templates hold markup only — no inline `<style>` or `<script>` blocks.
+
+```text
+static/css/site.css            Design system: tokens, type, layout, components, nav, footer, motion
+static/css/pages/<page>.css    Page-specific layout (home, about, work, writing, career, ...)
+static/js/main.js              Global behaviour wired through data-* hooks
+static/js/pages/<page>.js      Page-specific behaviour (e.g. project filtering)
+templates/app/components/ui.html   Shared macros: icons, page hero, cards, pagination, CTA band
+templates/errors/_layout.html      Shared layout for every error page
+```
+
+- A page links its stylesheet with `{% block page_css %}` and scripts with `{% block page_js %}`.
+- `site_profile` (the owner's profile) is available in every template; use `|media_url` for any stored image path.
+- Behaviour hooks: `data-reveal` (scroll reveal), `data-count` (count-up), `.meter` (animated bars),
+  `data-scrollspy`, `data-progress` (reading progress). All respect `prefers-reduced-motion`.
+- `static/css/style.css` is the admin dashboard stylesheet and is not loaded by the public site.
+
 ## Local Setup
 
 1. Create and activate a virtual environment.

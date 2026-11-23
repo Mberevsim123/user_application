@@ -1,0 +1,208 @@
+{#- ==========================================================================
+    Shared UI macros for the public site.
+    Import with:  {% import 'app/components/ui.html' as ui with context %}
+    ========================================================================== -#}
+
+{#- Icons: one stroke set (24px grid, 1.7 stroke) + brand glyphs (filled). -#}
+{% macro icon(name, class='') -%}
+{%- set brand = {
+    'github': 'M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49v-1.7c-2.78.62-3.37-1.36-3.37-1.36-.46-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.85.09-.67.35-1.12.64-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.7.12 2.5.34 1.9-1.33 2.74-1.05 2.74-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9v2.81c0 .27.18.6.69.49A10.24 10.24 0 0 0 22 12.23C22 6.58 17.52 2 12 2Z',
+    'linkedin': 'M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05a3.74 3.74 0 0 1 3.37-1.85c3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z',
+    'x': 'M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z',
+    'star': 'M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95L12 2.5Z',
+} -%}
+{%- set stroke = {
+    'arrow': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    'arrow-left': '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    'arrow-up': '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    'arrow-up-right': '<path d="M7 17 17 7M8 7h9v9"/>',
+    'external': '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    'mail': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',
+    'phone': '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+    'map-pin': '<path d="M12 21s-7-6.1-7-11.5a7 7 0 1 1 14 0C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    'globe': '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 0 19M12 2.5a14.5 14.5 0 0 0 0 19"/>',
+    'facebook': '<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+    'instagram': '<rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/>',
+    'youtube': '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/>',
+    'whatsapp': '<path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.2c.3 2.4 2.4 4.6 5 5l1-1.2-1.8-1-1 .7a4 4 0 0 1-1.9-1.9l.7-1-1-1.8z"/>',
+    'download': '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    'file': '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+    'check': '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    'close': '<path d="M6 6l12 12M18 6 6 18"/>',
+    'alert': '<path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9.5"/>',
+    'info': '<path d="M12 11v6M12 7.5v.01"/><circle cx="12" cy="12" r="9.5"/>',
+    'home': '<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',
+    'calendar': '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    'clock': '<circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3 2"/>',
+    'eye': '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    'monitor': '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    'database': '<ellipse cx="12" cy="5.5" rx="7.5" ry="2.5"/><path d="M4.5 5.5v6c0 1.38 3.36 2.5 7.5 2.5s7.5-1.12 7.5-2.5v-6M4.5 11.5v6c0 1.38 3.36 2.5 7.5 2.5s7.5-1.12 7.5-2.5v-6"/>',
+    'activity': '<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>',
+    'briefcase': '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+    'award': '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>',
+    'graduation': '<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9.5V15"/>',
+    'message': '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12Z"/>',
+    'quote': '<path d="M9.5 7H6a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2.5v1.5A2.5 2.5 0 0 1 6 18M19.5 7H16a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2.5v1.5A2.5 2.5 0 0 1 16 18"/>',
+    'layers': '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+    'code': '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+    'users': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+    'refresh': '<path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/>',
+    'tag': '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+    'search': '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    'lock': '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+    'shield': '<path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m9 12 2 2 4-4"/>',
+} -%}
+{%- if name in brand -%}
+<svg class="icon icon--{{ name }} {{ class }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="{{ brand[name] }}"/></svg>
+{%- else -%}
+<svg class="icon icon--{{ name }} {{ class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{{ stroke.get(name, '')|safe }}</svg>
+{%- endif -%}
+{%- endmacro %}
+
+
+{#- Inner-page hero. `caller()` (optional) renders the right-hand aside. -#}
+{% macro page_hero(title, lead=None, eyebrow=None, crumb_url=None, crumb_label=None) -%}
+<header class="page-hero">
+    <div class="container">
+        {% if crumb_url %}
+        <a class="page-hero__crumb" href="{{ crumb_url }}">{{ icon('arrow-left') }} {{ crumb_label }}</a>
+        {% endif %}
+        <div class="page-hero__inner">
+            <div>
+                {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+                <h1 class="page-hero__title">{{ title }}</h1>
+                {% if lead %}<p class="page-hero__lead">{{ lead }}</p>{% endif %}
+            </div>
+            {% if caller %}<div class="page-hero__aside">{{ caller() }}</div>{% endif %}
+        </div>
+    </div>
+</header>
+{%- endmacro %}
+
+
+{% macro section_head(title, eyebrow=None, copy=None, link_url=None, link_label=None, id=None, center=False, size=None) -%}
+<header class="section-head{% if link_url %} section-head--split{% endif %}{% if center %} section-head--center{% endif %}" data-reveal>
+    <div>
+        {% if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+        <h2 class="section-title{% if size == 'sm' %} section-title--sm{% endif %}"{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h2>
+        {% if copy %}<p class="section-copy">{{ copy }}</p>{% endif %}
+    </div>
+    {% if link_url %}<a href="{{ link_url }}" class="link">{{ link_label }} {{ icon('arrow') }}</a>{% endif %}
+</header>
+{%- endmacro %}
+
+
+{% macro stat(value, label, suffix=None, count=True) -%}
+<div class="stat">
+    <span class="stat__value"><span{% if count %} data-count="{{ value }}"{% endif %}>{{ value }}</span>{% if suffix %}<small>{{ suffix }}</small>{% endif %}</span>
+    <span class="stat__label">{{ label }}</span>
+</div>
+{%- endmacro %}
+
+
+{% macro stars(rating, size=None) -%}
+<span class="stars" role="img" aria-label="{{ rating }} out of 5 stars">
+    {%- for i in range(1, 6) %}{{ icon('star', '' if i <= rating else 'is-off') }}{% endfor -%}
+</span>
+{%- endmacro %}
+
+
+{% macro empty_state(title, text=None, icon_name='layers', action_url=None, action_label=None) -%}
+<div class="empty" data-reveal>
+    <span class="icon-tile">{{ icon(icon_name) }}</span>
+    <h3>{{ title }}</h3>
+    {% if text %}<p>{{ text }}</p>{% endif %}
+    {% if action_url %}<a href="{{ action_url }}" class="btn btn--sm">{{ action_label }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+
+{#- Numbered pagination. Extra kwargs are forwarded to url_for (e.g. category). -#}
+{% macro pagination(endpoint, page, total_pages, label='Pagination') -%}
+{% if total_pages > 1 %}
+<nav class="pagination" aria-label="{{ label }}">
+    <a href="{{ url_for(endpoint, page=page - 1, **kwargs) }}" class="{% if page <= 1 %}is-disabled{% endif %}" aria-label="Previous page">{{ icon('arrow-left') }}</a>
+    {% for p in range(1, total_pages + 1) %}
+    {% if p == page %}<span aria-current="page">{{ p }}</span>
+    {% else %}<a href="{{ url_for(endpoint, page=p, **kwargs) }}">{{ p }}</a>{% endif %}
+    {% endfor %}
+    <a href="{{ url_for(endpoint, page=page + 1, **kwargs) }}" class="{% if page >= total_pages %}is-disabled{% endif %}" aria-label="Next page">{{ icon('arrow') }}</a>
+</nav>
+{% endif %}
+{%- endmacro %}
+
+
+{#- Profile social links as icon buttons. -#}
+{% macro socials(profile, variant='') -%}
+{% set links = [
+    ('github', profile.github_url, 'GitHub'),
+    ('linkedin', profile.linkedin_url, 'LinkedIn'),
+    ('x', profile.twitter_url, 'X'),
+    ('facebook', profile.facebook_url, 'Facebook'),
+    ('instagram', profile.instagram_url, 'Instagram'),
+    ('youtube', profile.youtube_url, 'YouTube'),
+    ('whatsapp', profile.whatsapp_url, 'WhatsApp'),
+    ('globe', profile.website_url, 'Website'),
+] if profile else [] %}
+<ul class="socials{% if variant %} socials--{{ variant }}{% endif %}" role="list">
+    {% for key, url, label in links if url %}
+    <li><a href="{{ url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ label }}" title="{{ label }}">{{ icon(key) }}</a></li>
+    {% endfor %}
+</ul>
+{%- endmacro %}
+
+
+{#- Project card. size: 'default' | 'feature' -#}
+{% macro project_card(project, index=None, size='default') -%}
+{% set image = project.featured_image_url|media_url %}
+<article class="card card--interactive project-card{% if size == 'feature' %} project-card--feature{% endif %}"
+    data-skills="{{ project.tech_stack|join('|') }}"
+    data-tags="{{ project.tag_list|join('|') }}" data-reveal>
+    <div class="card__media">
+        {% if image %}
+        <img src="{{ image }}" alt="{{ project.featured_image_alt or project.title }}" width="1200" height="750" loading="lazy">
+        {% else %}
+        <div class="placeholder" aria-hidden="true">{{ project.title[:1]|upper }}</div>
+        {% endif %}
+        {% if project.is_featured %}<span class="badge badge--glass">Featured</span>{% endif %}
+    </div>
+    <div class="card__body">
+        <p class="card__meta">
+            {% if index %}<span class="accent">{{ '%02d'|format(index) }}</span>{% endif %}
+            <span>{{ project.status|replace('_', ' ')|title }}</span>
+            {% if project.completion_date %}<span aria-hidden="true">·</span><span>{{ project.completion_date.strftime('%Y') }}</span>{% endif %}
+        </p>
+        <h3 class="card__title"><a href="{{ url_for('app.project_detail', slug=project.slug) }}">{{ project.title }}</a></h3>
+        <p class="card__text">{{ project.summary }}</p>
+        {% set stack = project.tech_stack[:4] %}
+        {% if stack %}
+        <ul class="chips" role="list" aria-label="Technologies">
+            {% for tech in stack %}<li class="chip chip--soft">{{ tech }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        <span class="card__foot">View case study {{ icon('arrow-up-right') }}</span>
+    </div>
+</article>
+{%- endmacro %}
+
+
+{#- Closing call-to-action band. -#}
+{% macro cta_band(title, copy, eyebrow='Opportunities & collaboration', profile=None, action_label='Start a conversation', flush_top=True) -%}
+<section class="section{% if flush_top %} section--flush-top{% endif %}" aria-label="Get in touch">
+    <div class="container">
+        <div class="cta-band" data-reveal="scale">
+            <div>
+                <p class="eyebrow eyebrow--light">{{ eyebrow }}</p>
+                <h2 class="cta-band__title">{{ title }}</h2>
+                <p class="cta-band__copy">{{ copy }}</p>
+            </div>
+            <div class="cta-band__actions">
+                <a href="{{ url_for('app.contact') }}" class="btn btn--light btn--lg">{{ action_label }} {{ icon('arrow') }}</a>
+                {% if profile and profile.email %}
+                <a href="mailto:{{ profile.email }}" class="cta-band__email">{{ profile.email }}</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{%- endmacro %}

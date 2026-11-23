@@ -1,0 +1,104 @@
+/* System pages — errors and sign-in */
+
+.error-page {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - var(--nav-h) - 120px);
+    overflow: hidden;
+    padding: var(--section) 0;
+    text-align: center;
+    isolation: isolate;
+}
+
+.error-page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(rgba(12, 18, 20, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(12, 18, 20, 0.04) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 45%, #000 20%, transparent 75%);
+    mask-image: radial-gradient(ellipse 60% 60% at 50% 45%, #000 20%, transparent 75%);
+}
+
+.error-page__inner {
+    display: grid;
+    justify-items: center;
+    max-width: 620px;
+}
+
+.error-page__inner>* {
+    animation: rise var(--t-slow) var(--ease) both;
+}
+
+.error-page__inner>*:nth-child(2) { animation-delay: 80ms; }
+.error-page__inner>*:nth-child(3) { animation-delay: 140ms; }
+.error-page__inner>*:nth-child(4) { animation-delay: 200ms; }
+.error-page__inner>*:nth-child(5) { animation-delay: 260ms; }
+
+.error-page__code {
+    margin-bottom: 0.5rem;
+    background: linear-gradient(180deg, var(--text) 30%, var(--line-strong));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-family: var(--font-display);
+    font-size: clamp(6rem, 18vw, 11rem);
+    font-weight: 600;
+    letter-spacing: -0.06em;
+    line-height: 0.9;
+}
+
+.error-page__title {
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    letter-spacing: -0.03em;
+}
+
+.error-page__message {
+    margin-top: 0.9rem;
+    font-size: 1.05rem;
+}
+
+.error-page__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+}
+
+/* Sign-in */
+.auth {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - var(--nav-h) - 120px);
+    padding: var(--section-sm) var(--gutter);
+}
+
+.auth__card {
+    width: min(420px, 100%);
+    padding: clamp(1.75rem, 5vw, 2.5rem);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-lg);
+    animation: rise var(--t-slow) var(--ease) both;
+}
+
+.auth__title {
+    margin-top: 1.25rem;
+    font-size: 1.75rem;
+    letter-spacing: -0.03em;
+}
+
+.auth__lead {
+    margin: 0.35rem 0 1.75rem;
+}
+
+.auth__help {
+    margin-top: 1.5rem;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    text-align: center;
+}

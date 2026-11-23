@@ -1,32 +1,9 @@
-{% extends 'app/base.html' %}
-
-{% block title %}File Too Large · {{ site_name }}{% endblock %}
-
-{% block content %}
-<section class="error-page">
-    <div class="container">
-        <div class="error-content">
-            <div class="error-code">413</div>
-            <h1 class="error-title">File too large</h1>
-            <p class="error-description">
-                The uploaded file is larger than this site allows. Please choose a smaller file and try again.
-            </p>
-            <div class="error-actions">
-                <a href="{{ request.referrer or url_for('app.index') }}" class="btn btn-primary">Go Back</a>
-                <a href="{{ url_for('app.index') }}" class="btn btn-secondary">Home</a>
-            </div>
-        </div>
-    </div>
-</section>
-{% endblock %}
-
-{% block extra_css %}
-<style>
-    .error-page { min-height: 80vh; display: flex; align-items: center; justify-content: center; padding: var(--spacing-2xl) 0; }
-    .error-content { text-align: center; max-width: 640px; margin: 0 auto; }
-    .error-code { font-size: clamp(5rem, 14vw, 8rem); font-weight: 800; color: var(--ui-primary, var(--accent-color)); line-height: 1; margin-bottom: var(--spacing-md); letter-spacing: 0; }
-    .error-title { font-size: var(--font-size-3xl); font-weight: 700; margin-bottom: var(--spacing-md); color: var(--text-primary); }
-    .error-description { font-size: var(--font-size-lg); color: var(--text-secondary); margin-bottom: var(--spacing-xl); line-height: var(--line-height-loose); }
-    .error-actions { display: flex; gap: var(--spacing-md); justify-content: center; flex-wrap: wrap; }
-</style>
+{% extends 'errors/_layout.html' %}
+{% import 'app/components/ui.html' as ui with context %}
+{% block code %}413{% endblock %}
+{% block heading %}File too large{% endblock %}
+{% block message %}The uploaded file is larger than this site allows. Please choose a smaller file and try again.{% endblock %}
+{% block actions %}
+<a href="{{ request.referrer or url_for('app.index') }}" class="btn btn--primary">{{ ui.icon('arrow-left') }} Go back</a>
+<a href="{{ url_for('app.index') }}" class="btn">Home</a>
 {% endblock %}

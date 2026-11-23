@@ -1,450 +1,85 @@
 {% extends 'app/base.html' %}
+{% import 'app/components/ui.html' as ui with context %}
 
-{% block title %}Blog · {{ site_name if site_name else 'Portfolio' }}{% endblock %}
-{% block description %}Articles on backend engineering, APIs, and software systems.{% endblock %}
+{% block title %}Writing · {{ site_profile.full_name if site_profile else site_name }}{% endblock %}
+{% block description %}Articles on backend engineering, APIs, and building software systems that hold up in production.{% endblock %}
+{% block body_class %}page-writing{% endblock %}
 
-{% block extra_css %}
-<style>
-    /* Self-contained blog palette with fallbacks — see footer.html for the
-       same pattern and rationale. Change the fallback (post-comma) values
-       here to retheme the blog section without touching markup. */
-    .blog-header, .blog-filters, .blog-featured, .blog-grid, .pagination {
-        --blog-accent: var(--ui-primary, #0f766e);
-        --blog-accent-soft: rgba(15, 118, 110, 0.1);
-        --blog-text: var(--ui-text, #0f172a);
-        --blog-text-secondary: var(--ui-text-2, #475569);
-        --blog-text-muted: var(--ui-muted, #667085);
-        --blog-text-inverse: #ffffff;
-        --blog-surface: var(--ui-surface, #ffffff);
-        --blog-surface-hover: var(--ui-surface-2, #f0f4f8);
-        --blog-border: var(--ui-border, #dbe3ec);
-        --blog-radius: var(--ui-radius, 8px);
-        --blog-transition: var(--transition-fast, 150ms ease);
-    }
-
-    .blog-header {
-        padding: var(--spacing-xl) 0 var(--spacing-lg);
-    }
-
-    .blog-header-label {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: var(--font-size-sm);
-        font-weight: 600;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        color: var(--blog-accent);
-        margin-bottom: var(--spacing-sm);
-    }
-
-    .blog-header-title {
-        font-size: var(--font-size-3xl, 2.25rem);
-        font-weight: 700;
-        color: var(--blog-text);
-        margin-bottom: var(--spacing-sm);
-    }
-
-    .blog-header-description {
-        color: var(--blog-text-secondary);
-        max-width: 60ch;
-        font-size: var(--font-size-base);
-    }
-
-    /* Category filter chips */
-    .blog-filters {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin: var(--spacing-lg) 0;
-    }
-
-    .blog-filter-chip {
-        display: inline-flex;
-        align-items: center;
-        padding: 0.4rem 0.9rem;
-        border-radius: 999px;
-        border: 1px solid var(--blog-border);
-        color: var(--blog-text-secondary);
-        text-decoration: none;
-        font-size: var(--font-size-sm);
-        font-weight: 500;
-        transition: all var(--blog-transition);
-    }
-
-    .blog-filter-chip:hover {
-        border-color: var(--blog-accent);
-        color: var(--blog-accent);
-    }
-
-    .blog-filter-chip.active {
-        background: var(--blog-accent);
-        border-color: var(--blog-accent);
-        color: var(--blog-text-inverse);
-    }
-
-    /* Featured strip */
-    .blog-featured {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: var(--spacing-lg);
-        margin-bottom: var(--spacing-xl);
-    }
-
-    @media (max-width: 900px) {
-        .blog-featured {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .blog-card {
-        display: flex;
-        flex-direction: column;
-        border-radius: var(--blog-radius);
-        overflow: hidden;
-        background: var(--blog-surface);
-        border: 1px solid var(--blog-border);
-        transition: transform var(--blog-transition), box-shadow var(--blog-transition);
-        height: 100%;
-    }
-
-    .blog-card-link {
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        color: inherit;
-        text-decoration: none;
-    }
-
-    .blog-card-link:focus-visible {
-        outline: 3px solid var(--blog-accent);
-        outline-offset: 3px;
-    }
-
-    .blog-card:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-    }
-
-    .blog-card-image {
-        position: relative;
-        aspect-ratio: 16 / 9;
-        background: var(--blog-surface-hover);
-        overflow: hidden;
-    }
-
-    .blog-card-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .blog-card-image-placeholder {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 2rem;
-        color: var(--blog-text-muted);
-    }
-
-    .blog-card-badge {
-        position: absolute;
-        top: 0.75rem;
-        left: 0.75rem;
-        background: var(--blog-accent);
-        color: var(--blog-text-inverse);
-        font-size: var(--font-size-xs);
-        font-weight: 600;
-        padding: 0.2rem 0.6rem;
-        border-radius: var(--blog-radius);
-    }
-
-    .blog-card-body {
-        padding: var(--spacing-lg);
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-    }
-
-    .blog-card-meta {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        font-size: var(--font-size-xs);
-        color: var(--blog-text-muted);
-        margin-bottom: var(--spacing-sm);
-    }
-
-    .blog-card-category {
-        color: var(--blog-accent);
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-    }
-
-    .blog-card-title {
-        font-size: var(--font-size-lg);
-        font-weight: 600;
-        color: var(--blog-text);
-        margin-bottom: var(--spacing-sm);
-        line-height: 1.35;
-    }
-
-    .blog-card:hover .blog-card-title {
-        color: var(--blog-accent);
-    }
-
-    .blog-card-excerpt {
-        color: var(--blog-text-secondary);
-        font-size: var(--font-size-sm);
-        line-height: 1.6;
-        flex: 1;
-        margin-bottom: var(--spacing-md);
-    }
-
-    .blog-card-tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-        margin: 0 0 var(--spacing-md);
-    }
-
-    .blog-card-tag {
-        display: inline-flex;
-        align-items: center;
-        min-height: 1.75rem;
-        padding: 0.22rem 0.6rem;
-        border: 1px solid color-mix(in srgb, var(--tag-color, var(--blog-accent)) 34%, var(--blog-border));
-        border-radius: var(--blog-radius);
-        background: color-mix(in srgb, var(--tag-color, var(--blog-accent)) 10%, #ffffff);
-        color: var(--tag-color, var(--blog-accent));
-        font-size: var(--font-size-xs);
-        font-weight: 700;
-    }
-
-    .blog-card-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-size: var(--font-size-xs);
-        color: var(--blog-text-muted);
-        padding-top: var(--spacing-sm);
-        border-top: 1px solid var(--blog-border);
-        gap: 0.75rem;
-    }
-
-    .blog-card-read {
-        color: var(--blog-accent);
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    /* Main grid */
-    .blog-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: var(--spacing-lg);
-    }
-
-    @media (max-width: 900px) {
-        .blog-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @media (max-width: 600px) {
-        .blog-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .blog-empty {
-        text-align: center;
-        padding: var(--spacing-xl) 0;
-        color: var(--blog-text-muted);
-    }
-
-    /* Pagination */
-    .pagination {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.4rem;
-        margin-top: var(--spacing-xl);
-    }
-
-    .pagination a,
-    .pagination span {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 2.25rem;
-        height: 2.25rem;
-        padding: 0 0.5rem;
-        border-radius: var(--blog-radius);
-        border: 1px solid var(--blog-border);
-        text-decoration: none;
-        color: var(--blog-text-secondary);
-        font-size: var(--font-size-sm);
-        font-weight: 500;
-        transition: all var(--blog-transition);
-    }
-
-    .pagination a:hover {
-        border-color: var(--blog-accent);
-        color: var(--blog-accent);
-    }
-
-    .pagination .current {
-        background: var(--blog-accent);
-        border-color: var(--blog-accent);
-        color: var(--blog-text-inverse);
-    }
-
-    .pagination .disabled {
-        opacity: 0.4;
-        pointer-events: none;
-    }
-</style>
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/writing.css') }}">
 {% endblock %}
 
 {% block content %}
-<section class="blog-header" aria-label="Blog introduction">
-    <div class="container">
-        <div class="blog-header-label">
-            <span class="label-dot"></span>
-            Writing
-        </div>
-        <h1 class="blog-header-title">Blog</h1>
-        <p class="blog-header-description">
-            Notes on backend engineering, API design, and building systems that hold up in production.
-        </p>
-    </div>
-</section>
+{% set total_pages = ((total - 1) // per_page) + 1 if total > 0 else 1 %}
+{% set lead = featured_posts[0] if featured_posts and page == 1 and not category else None %}
 
-<section aria-label="Blog posts">
-    <div class="container">
+{% call ui.page_hero('Writing', lead='Notes on backend engineering, API design, and building systems that hold up in production.', eyebrow='Journal') %}
+{% if category %}
+<a href="{{ url_for('app.blog') }}" class="chip is-active">{{ category }} {{ ui.icon('close') }}</a>
+{% endif %}
+{% endcall %}
 
-        {% if featured_posts %}
-            <div class="blog-featured">
-                {% for post in featured_posts %}
-                    <article class="blog-card">
-                        <a href="{{ url_for('app.blog_detail', slug=post.slug) }}" class="blog-card-link" aria-label="Read {{ post.title }}">
-                            <div class="blog-card-image">
-                                {% if post.featured_image_url %}
-                                    <img src="{{ post.featured_image_url }}" alt="{{ post.title }}" width="1200" height="675" loading="lazy">
-                                {% else %}
-                                    <div class="blog-card-image-placeholder">Post</div>
-                                {% endif %}
-                                <span class="blog-card-badge">Featured</span>
-                            </div>
-                            <div class="blog-card-body">
-                                <div class="blog-card-meta">
-                                    {% if post.category %}
-                                        <span class="blog-card-category">{{ post.category }}</span>
-                                    {% endif %}
-                                    <span>{{ post.estimated_read_time }} min read</span>
-                                </div>
-                                <h2 class="blog-card-title">{{ post.title }}</h2>
-                                <p class="blog-card-excerpt">{{ post.excerpt }}</p>
-                                {% if post.tags.count() %}
-                                    <div class="blog-card-tags">
-                                        {% for tag in post.tags %}
-                                            {% if loop.index <= 4 %}
-                                                <span class="blog-card-tag" {% if tag.color %}style="--tag-color: {{ tag.color }}"{% endif %}>{{ tag.name }}</span>
-                                            {% endif %}
-                                        {% endfor %}
-                                    </div>
-                                {% endif %}
-                                <div class="blog-card-footer">
-                                    <span>{{ post.published_at.strftime('%b %d, %Y') if post.published_at else '' }}</span>
-                                    <span>{{ post.view_count }} views</span>
-                                    <span class="blog-card-read">Read article</span>
-                                </div>
-                            </div>
-                        </a>
-                    </article>
-                {% endfor %}
+<section class="section section--sm" aria-label="Articles">
+    <div class="container">
+        {% if lead %}
+        {% set lead_image = lead.featured_image_url|media_url %}
+        <article class="story-lead" data-reveal>
+            <div class="story-lead__media">
+                {% if lead_image %}
+                <img src="{{ lead_image }}" alt="{{ lead.featured_image_alt or lead.title }}" width="1200" height="750">
+                {% else %}
+                <div class="placeholder" aria-hidden="true">{{ lead.title[:1]|upper }}</div>
+                {% endif %}
             </div>
+            <div class="story-lead__body">
+                <p class="card__meta">
+                    <span class="accent">Featured</span>
+                    {% if lead.category %}<span>{{ lead.category }}</span>{% endif %}
+                    <span>{{ lead.estimated_read_time }} min read</span>
+                </p>
+                <h2 class="story-lead__title"><a href="{{ url_for('app.blog_detail', slug=lead.slug) }}">{{ lead.title }}</a></h2>
+                <p class="story-lead__excerpt">{{ lead.excerpt }}</p>
+                <p class="story-lead__foot">
+                    {% if lead.published_at %}<time datetime="{{ lead.published_at.isoformat() }}">{{ lead.published_at.strftime('%B %d, %Y') }}</time>{% endif %}
+                    <span class="link">Read article {{ ui.icon('arrow') }}</span>
+                </p>
+            </div>
+        </article>
         {% endif %}
 
-        <!-- Category filters — populate `categories` in the route/service if you want this
-             driven by real data instead of static links. Left minimal since the route
-             only passes `category` (the active filter), not the full category list. -->
-        <div class="blog-filters" role="navigation" aria-label="Filter by category">
-            <a href="{{ url_for('app.blog') }}" class="blog-filter-chip {% if not category %}active{% endif %}">
-                All
-            </a>
-            {% if category %}
-                <span class="blog-filter-chip active">{{ category }}</span>
-            {% endif %}
+        {% set list_posts = posts|rejectattr('id', 'equalto', lead.id)|list if lead else posts %}
+        {% if list_posts %}
+        <div class="story-list">
+            <p class="label story-list__label">{% if category %}Filed under {{ category }}{% else %}All articles{% endif %}</p>
+            {% for post in list_posts %}
+            {% set thumb = post.featured_image_url|media_url %}
+            <article class="story" data-reveal>
+                <time class="story__date" {% if post.published_at %}datetime="{{ post.published_at.isoformat() }}"{% endif %}>
+                    {% if post.published_at %}<strong>{{ post.published_at.strftime('%d') }}</strong>{{ post.published_at.strftime('%b %Y') }}{% endif %}
+                </time>
+                <div class="story__body">
+                    <p class="card__meta">
+                        {% if post.category %}<a class="accent story__cat" href="{{ url_for('app.blog', category=post.category) }}">{{ post.category }}</a>{% endif %}
+                        <span>{{ post.estimated_read_time }} min read</span>
+                    </p>
+                    <h3 class="story__title"><a href="{{ url_for('app.blog_detail', slug=post.slug) }}">{{ post.title }}</a></h3>
+                    <p class="story__excerpt">{{ post.excerpt }}</p>
+                    {% set post_tags = post.tags.limit(3).all() %}
+                    {% if post_tags %}
+                    <ul class="chips" role="list">
+                        {% for tag in post_tags %}<li class="chip chip--tag" {% if tag.color %}style="--tag-color: {{ tag.color }}"{% endif %}>{{ tag.name }}</li>{% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+                <div class="story__thumb" aria-hidden="true">
+                    {% if thumb %}<img src="{{ thumb }}" alt="" width="320" height="240" loading="lazy">{% else %}<div class="placeholder placeholder--sm">{{ post.title[:1]|upper }}</div>{% endif %}
+                </div>
+            </article>
+            {% endfor %}
         </div>
-
-        {% if posts %}
-            <div class="blog-grid">
-                {% for post in posts %}
-                    <article class="blog-card">
-                        <a href="{{ url_for('app.blog_detail', slug=post.slug) }}" class="blog-card-link" aria-label="Read {{ post.title }}">
-                            <div class="blog-card-image">
-                                {% if post.featured_image_url %}
-                                    <img src="{{ post.featured_image_url }}" alt="{{ post.title }}" width="1200" height="675" loading="lazy">
-                                {% else %}
-                                    <div class="blog-card-image-placeholder">Post</div>
-                                {% endif %}
-                            </div>
-                            <div class="blog-card-body">
-                                <div class="blog-card-meta">
-                                    {% if post.category %}
-                                        <span class="blog-card-category">{{ post.category }}</span>
-                                    {% endif %}
-                                    <span>{{ post.estimated_read_time }} min read</span>
-                                </div>
-                                <h2 class="blog-card-title">{{ post.title }}</h2>
-                                <p class="blog-card-excerpt">{{ post.excerpt }}</p>
-                                {% if post.tags.count() %}
-                                    <div class="blog-card-tags">
-                                        {% for tag in post.tags %}
-                                            {% if loop.index <= 4 %}
-                                                <span class="blog-card-tag" {% if tag.color %}style="--tag-color: {{ tag.color }}"{% endif %}>{{ tag.name }}</span>
-                                            {% endif %}
-                                        {% endfor %}
-                                    </div>
-                                {% endif %}
-                                <div class="blog-card-footer">
-                                    <span>{{ post.published_at.strftime('%b %d, %Y') if post.published_at else '' }}</span>
-                                    <span>{{ post.view_count }} views</span>
-                                    <span class="blog-card-read">Read article</span>
-                                </div>
-                            </div>
-                        </a>
-                    </article>
-                {% endfor %}
-            </div>
-
-            {% set total_pages = ((total - 1) // per_page) + 1 if total > 0 else 1 %}
-            {% if total_pages > 1 %}
-                <nav class="pagination" aria-label="Blog pagination">
-                    <a href="{{ url_for('app.blog', page=page-1, category=category) }}"
-                       class="{% if page <= 1 %}disabled{% endif %}" aria-label="Previous page">&larr;</a>
-
-                    {% for p in range(1, total_pages + 1) %}
-                        {% if p == page %}
-                            <span class="current" aria-current="page">{{ p }}</span>
-                        {% else %}
-                            <a href="{{ url_for('app.blog', page=p, category=category) }}">{{ p }}</a>
-                        {% endif %}
-                    {% endfor %}
-
-                    <a href="{{ url_for('app.blog', page=page+1, category=category) }}"
-                       class="{% if page >= total_pages %}disabled{% endif %}" aria-label="Next page">&rarr;</a>
-                </nav>
-            {% endif %}
-        {% else %}
-            <div class="blog-empty">
-                <p>No posts {% if category %}in "{{ category }}"{% endif %} yet — check back soon.</p>
-            </div>
+        {{ ui.pagination('app.blog', page, total_pages, label='Article pages', category=category) }}
+        {% elif not lead %}
+        {{ ui.empty_state('No articles ' ~ ('in “' ~ category ~ '” ' if category else '') ~ 'yet', 'New writing is on the way — check back soon.', icon_name='file', action_url=url_for('app.blog') if category else None, action_label='View all articles') }}
         {% endif %}
     </div>
 </section>

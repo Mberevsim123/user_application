@@ -1,0 +1,27 @@
+{% extends 'app/base.html' %}
+{% import 'app/components/ui.html' as ui with context %}
+{#- Shared error layout. Children set: code, heading, message, and optionally actions. -#}
+
+{% block title %}{{ self.heading() }} · {{ site_profile.full_name if site_profile else site_name }}{% endblock %}
+{% block body_class %}page-error{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/system.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="error-page" aria-labelledby="error-title">
+    <div class="container error-page__inner">
+        <p class="error-page__code" aria-hidden="true">{% block code %}{% endblock %}</p>
+        <p class="eyebrow">Error {{ self.code() }}</p>
+        <h1 class="error-page__title" id="error-title">{% block heading %}{% endblock %}</h1>
+        <p class="error-page__message">{% block message %}{% endblock %}</p>
+        <div class="error-page__actions">
+            {% block actions %}
+            <a href="{{ url_for('app.index') }}" class="btn btn--primary">{{ ui.icon('home') }} Back to home</a>
+            <a href="{{ url_for('app.contact') }}" class="btn">Contact</a>
+            {% endblock %}
+        </div>
+    </div>
+</section>
+{% endblock %}

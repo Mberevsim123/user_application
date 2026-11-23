@@ -1,762 +1,134 @@
 {% extends 'app/base.html' %}
+{% import 'app/components/ui.html' as ui with context %}
 
-{% block title %}Software Engineering Portfolio · Full-Stack Applications & Systems{% endblock %}
+{% block title %}{% if profile %}{{ profile.full_name }} · {{ profile.headline }}{% else %}Software Engineering Portfolio{% endif %}{% endblock %}
+{% block description %}Software engineering portfolio featuring full-stack applications, APIs, business systems, data platforms, and modern product development.{% endblock %}
+{% block body_class %}page-home{% endblock %}
 
-{% block description %}Software engineering portfolio featuring full-stack applications, APIs, business systems, data
-platforms, and modern product development.{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/home.css') }}">
+{% endblock %}
 
 {% block content %}
+{% set first_name = profile.full_name.split()[0] if profile and profile.full_name else None %}
+{% set avatar = profile.avatar_url|media_url if profile else None %}
+
+{# ---------------------------------------------------------------- Hero #}
 <section class="home-hero" aria-labelledby="home-title">
-    <div class="home-slider" data-home-slider aria-hidden="true">
-        <div class="home-slide active"
-            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg'); --slide-accent: #3776ab;">
-            <span class="home-slide-name">Python</span>
-        </div>
-        <div class="home-slide"
-            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg'); --slide-accent: #009688;">
-            <span class="home-slide-name">FastAPI</span>
-        </div>
-        <div class="home-slide"
-            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/django/django-plain.svg'); --slide-accent: #0c4b33;">
-            <span class="home-slide-name">Django</span>
-        </div>
-        <div class="home-slide"
-            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg'); --slide-accent: #336791;">
-            <span class="home-slide-name">PostgreSQL</span>
-        </div>
-        <div class="home-slide"
-            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redis/redis-original.svg'); --slide-accent: #dc382d;">
-            <span class="home-slide-name">Redis</span>
-        </div>
-        <div class="home-slide"
-            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg'); --slide-accent: #2496ed;">
-            <span class="home-slide-name">Docker</span>
-        </div>
-        <div class="home-slide"
-            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg'); --slide-accent: #3178c6;">
-            <span class="home-slide-name">TypeScript</span>
-        </div>
-        <div class="home-slide"
-            style="--slide-image: url('https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg'); --slide-accent: #61dafb;">
-            <span class="home-slide-name">React</span>
-        </div>
+    <div class="container home-hero__grid">
+        <div class="home-hero__copy">
+            <p class="pill home-hero__pill">
+                <span class="status-dot" aria-hidden="true"></span>
+                Available for new opportunities
+                {% if profile and profile.location %}<span class="home-hero__loc"><span aria-hidden="true">·</span> {{ profile.location }}</span>{% endif %}
+            </p>
 
-        <div class="home-slider-controls" aria-hidden="true">
-            <button type="button" class="active" tabindex="-1"></button>
-            <button type="button" tabindex="-1"></button>
-            <button type="button" tabindex="-1"></button>
-            <button type="button" tabindex="-1"></button>
-            <button type="button" tabindex="-1"></button>
-            <button type="button" tabindex="-1"></button>
-            <button type="button" tabindex="-1"></button>
-            <button type="button" tabindex="-1"></button>
-        </div>
-    </div>
-
-    <div class="container home-hero-grid">
-        <div class="home-hero-copy">
-            <p class="home-kicker home-kicker-light">Software Engineering Portfolio</p>
-            <h1 class="home-title" id="home-title">
-                Building complete digital products from interface to infrastructure.
+            <h1 class="home-hero__title" id="home-title">
+                {% if first_name %}<span class="home-hero__hello">Hi, I’m {{ first_name }}.</span>{% endif %}
+                I build complete digital products, <span class="home-hero__fade">from interface to infrastructure.</span>
             </h1>
-            <p class="home-lead">
-                Full-stack application development with strong backend engineering, modern frontend delivery,
-                dependable data systems, and production-focused architecture.
-            </p>
-            <p class="home-support">
-                Explore practical software products built across APIs, databases, business workflows,
-                responsive web interfaces, integrations, automation, and cloud-ready application foundations.
+
+            <p class="lead home-hero__lead">
+                {% if profile and profile.headline %}{{ profile.headline }} — {% endif %}full-stack application
+                development with strong backend engineering, modern frontend delivery, dependable data systems,
+                and production-focused architecture.
             </p>
 
-            <div class="home-actions">
-                <a href="{{ url_for('app.projects') }}" class="btn btn-primary btn-large">Explore Projects</a>
-                <a href="{{ url_for('app.about') }}" class="btn home-btn-ghost btn-large">View Professional Profile</a>
+            <div class="home-hero__actions">
+                <a href="{{ url_for('app.projects') }}" class="btn btn--primary btn--lg">View selected work {{ ui.icon('arrow') }}</a>
+                <a href="{{ url_for('app.about') }}" class="btn btn--lg">About me</a>
             </div>
 
-            <p class="home-availability">
-                End-to-end engineering across backend systems, frontend experiences, data layers, integrations,
-                and product delivery.
-            </p>
+            {% if profile and (profile.github_url or profile.linkedin_url or profile.email) %}
+            <ul class="home-hero__links" role="list" aria-label="Elsewhere">
+                {% if profile.github_url %}<li><a href="{{ profile.github_url }}" target="_blank" rel="noopener noreferrer">{{ ui.icon('github') }} GitHub</a></li>{% endif %}
+                {% if profile.linkedin_url %}<li><a href="{{ profile.linkedin_url }}" target="_blank" rel="noopener noreferrer">{{ ui.icon('linkedin') }} LinkedIn</a></li>{% endif %}
+                {% if profile.email %}<li><a href="mailto:{{ profile.email }}">{{ ui.icon('mail') }} Email</a></li>{% endif %}
+            </ul>
+            {% endif %}
+        </div>
+
+        <aside class="portrait" aria-label="Profile summary">
+            <div class="portrait__frame">
+                {% if avatar %}
+                <img src="{{ avatar }}" alt="Portrait of {{ profile.full_name }}" width="640" height="720" fetchpriority="high" data-fallback>
+                <div class="placeholder" data-fallback-target hidden aria-hidden="true">{{ profile.full_name[:1]|upper }}</div>
+                {% else %}
+                <div class="placeholder" aria-hidden="true">{{ (profile.full_name[:1] if profile else 'P')|upper }}</div>
+                {% endif %}
+                <span class="badge badge--glass portrait__badge"><span class="status-dot" aria-hidden="true"></span> Open to work</span>
+            </div>
+            <div class="portrait__body">
+                <p class="portrait__name">{{ profile.full_name if profile else 'Software Engineer' }}</p>
+                <p class="portrait__role">{{ profile.headline if profile and profile.headline else 'Full-Stack Software Engineer' }}</p>
+                <dl class="facts">
+                    {% if experience %}<div><dt>Currently</dt><dd>{{ experience.role }} <span class="muted">at</span> {{ experience.company }}</dd></div>{% endif %}
+                    {% if profile and profile.location %}<div><dt>Based in</dt><dd>{{ profile.location }}</dd></div>{% endif %}
+                    <div><dt>Focus</dt><dd>Full-stack · APIs · Data</dd></div>
+                </dl>
+            </div>
+        </aside>
+    </div>
+
+    {% if skills %}
+    <div class="container home-stack{% if skills|length < 6 %} home-stack--static{% endif %}" data-reveal="fade">
+        <p class="label">Core stack</p>
+        <div class="home-stack__viewport">
+            <ul class="home-stack__track" role="list">
+                {% for skill in skills %}<li>{{ skill.name }}</li>{% endfor %}
+            </ul>
+            {% if skills|length >= 6 %}
+            {# Duplicate track for a seamless marquee loop; hidden from assistive tech #}
+            <ul class="home-stack__track" role="list" aria-hidden="true">
+                {% for skill in skills %}<li>{{ skill.name }}</li>{% endfor %}
+            </ul>
+            {% endif %}
         </div>
     </div>
+    {% endif %}
 </section>
 
-<section class="home-focus" aria-labelledby="focus-title">
+{# -------------------------------------------------------- Capabilities #}
+<section class="section section--surface" aria-labelledby="capabilities-title">
     <div class="container">
-        <div class="home-section-intro">
-            <p class="home-kicker">Engineering Scope</p>
-            <h2 class="home-section-title" id="focus-title">Full-stack systems built around real product needs.</h2>
-            <p class="home-section-copy">
-                The work spans the complete application lifecycle—from user-facing interfaces and product workflows
-                to APIs, databases, background services, integrations, and deployment-ready architecture.
-            </p>
-        </div>
+        {{ ui.section_head('Full-stack systems built around real product needs.', eyebrow='01 — Capabilities',
+            copy='The complete application lifecycle — from user-facing interfaces and product workflows to APIs, databases, background services, integrations, and deployment-ready architecture.',
+            id='capabilities-title') }}
 
-        <div class="home-focus-grid">
-            <article class="home-focus-card">
-                <span class="home-card-index">01</span>
-                <h3>Application Engineering</h3>
-                <p>Responsive interfaces, product workflows, dashboards, forms, authentication flows,
-                    and maintainable frontend-backend integration.</p>
+        {% set capabilities = [
+            ('monitor', 'Application engineering', 'Responsive interfaces, product workflows, dashboards, forms, authentication flows, and maintainable frontend–backend integration.', ['Product UI & dashboards', 'Auth & user flows', 'Accessible, responsive layouts']),
+            ('database', 'Backend & data systems', 'APIs, domain logic, relational databases, caching, background jobs, authorization, data integrity, and reliable service architecture.', ['REST APIs & domain logic', 'PostgreSQL, caching, queues', 'Security & data integrity']),
+            ('activity', 'Integrations & delivery', 'External services, automation, asynchronous workflows, AI-assisted features, testing, deployment foundations, and production-oriented delivery.', ['Third-party & AI integrations', 'Automated testing & CI', 'Cloud-ready deployment']),
+        ] %}
+        <div class="capabilities">
+            {% for icon_name, title, copy, points in capabilities %}
+            <article class="capability" data-reveal>
+                <span class="icon-tile">{{ ui.icon(icon_name) }}</span>
+                <h3>{{ title }}</h3>
+                <p>{{ copy }}</p>
+                <ul class="dot-list">{% for point in points %}<li>{{ point }}</li>{% endfor %}</ul>
             </article>
-            <article class="home-focus-card">
-                <span class="home-card-index">02</span>
-                <h3>Backend & Data Systems</h3>
-                <p>APIs, domain logic, relational databases, caching, background jobs, authorization,
-                    data integrity, and reliable service architecture.</p>
-            </article>
-            <article class="home-focus-card">
-                <span class="home-card-index">03</span>
-                <h3>Integrations & Delivery</h3>
-                <p>External services, automation, asynchronous workflows, AI-assisted features,
-                    testing, deployment foundations, and production-oriented delivery.</p>
-            </article>
+            {% endfor %}
         </div>
     </div>
 </section>
 
+{# ------------------------------------------------------------- Work #}
 {% if projects %}
-<section class="home-featured-work" aria-labelledby="work-title">
+<section class="section" aria-labelledby="work-title">
     <div class="container">
-        <div class="home-section-header">
-            <div>
-                <p class="home-kicker">Featured Projects</p>
-                <h2 class="home-section-title" id="work-title">Selected products built across the full application
-                    stack.</h2>
-                <p class="home-section-copy">A selection of work demonstrating product thinking, interface development,
-                    API design, data modeling, integrations, and end-to-end implementation.</p>
-            </div>
-            <a href="{{ url_for('app.projects') }}" class="section-link">View all projects →</a>
-        </div>
-
-        <div class="home-project-grid">
+        {{ ui.section_head('Products built across the full application stack.', eyebrow='02 — Selected work',
+            link_url=url_for('app.projects'), link_label='All projects', id='work-title') }}
+        <div class="grid grid--2">
             {% for project in projects[:3] %}
-            <article class="home-project">
-                <a href="{{ url_for('app.project_detail', slug=project.slug) }}"
-                    aria-label="View {{ project.title }} project">
-                    <div class="home-project-image">
-                        {% if project.featured_image_url %}
-                        <img src="{{ project.featured_image_url }}" alt="{{ project.title }}" loading="lazy">
-                        {% else %}
-                        <div class="home-project-placeholder" aria-hidden="true">
-                            <span>{{ project.title[:1]|upper }}</span>
-                        </div>
-                        {% endif %}
-                    </div>
-                    <div class="home-project-body">
-                        <div class="home-project-meta">
-                            <span class="home-project-status">{{ project.status|title }}</span>
-                            <span class="home-project-arrow">↗</span>
-                        </div>
-                        <h3>{{ project.title }}</h3>
-                        <p>{{ project.summary }}</p>
-                    </div>
-                </a>
-            </article>
+            {{ ui.project_card(project, index=loop.index, size='feature' if loop.first else 'default') }}
             {% endfor %}
         </div>
     </div>
 </section>
 {% endif %}
 
-
-<section class="home-cta" aria-labelledby="home-cta-title">
-    <div class="container home-cta-inner">
-        <div>
-            <p class="home-kicker">Opportunities & Collaboration</p>
-            <h2 class="home-section-title" id="home-cta-title">Looking for an engineer who can contribute across the
-                product stack?</h2>
-            <p>Explore the projects or get in touch about software engineering roles, product development,
-                and technical collaboration.</p>
-        </div>
-        <a href="{{ url_for('app.contact') }}" class="btn btn-primary btn-large">Get in Touch</a>
-    </div>
-</section>
-{% endblock %}
-
-{% block extra_css %}
-<style>
-    .home-hero {
-        position: relative;
-        min-height: min(760px, calc(100vh - 72px));
-        display: grid;
-        place-items: center;
-        overflow: hidden;
-        padding: clamp(5.5rem, 10vw, 8rem) 0 clamp(4.5rem, 8vw, 6rem);
-        background: #07111f;
-        isolation: isolate;
-    }
-
-    .home-hero::before,
-    .home-hero::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-    }
-
-    .home-hero::before {
-        z-index: 1;
-        background:
-            linear-gradient(180deg, rgba(3, 7, 18, .58) 0%, rgba(3, 7, 18, .48) 46%, rgba(3, 7, 18, .72) 100%),
-            radial-gradient(circle at 50% 45%, rgba(15, 118, 110, .20), transparent 42%);
-    }
-
-    .home-hero::after {
-        z-index: 1;
-        background:
-            linear-gradient(rgba(255, 255, 255, .018) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255, 255, 255, .018) 1px, transparent 1px);
-        background-size: 56px 56px;
-        -webkit-mask-image: radial-gradient(circle at center, #000 18%, transparent 72%);
-        mask-image: radial-gradient(circle at center, #000 18%, transparent 72%);
-    }
-
-    .home-slider {
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-        overflow: hidden;
-        background: #07111f;
-    }
-
-    .home-slide {
-        --slide-accent: #0f766e;
-        position: absolute;
-        inset: 0;
-        opacity: 0;
-        background:
-            radial-gradient(circle at 72% 42%, color-mix(in srgb, var(--slide-accent) 34%, transparent), transparent 34%),
-            radial-gradient(circle at 24% 26%, rgba(29, 78, 216, .20), transparent 38%),
-            linear-gradient(145deg, #0c1a2b 0%, #10223a 54%, #15324b 100%);
-        transition: opacity 900ms ease;
-    }
-
-    .home-slide::before {
-        content: "";
-        position: absolute;
-        width: min(42vw, 470px);
-        aspect-ratio: 1;
-        right: clamp(3%, 8vw, 11%);
-        top: 50%;
-        transform: translateY(-50%) scale(.94);
-        background-image: var(--slide-image);
-        background-repeat: no-repeat;
-        background-position: center;
-        background-size: contain;
-        filter: saturate(1.16) brightness(1.28) drop-shadow(0 28px 60px rgba(0, 0, 0, .26));
-        opacity: .84;
-        transition: transform 7s ease, opacity 900ms ease;
-    }
-
-    .home-slide.active {
-        opacity: 1;
-        z-index: 1;
-    }
-
-    .home-slide.active::before {
-        transform: translateY(-50%) scale(1);
-        opacity: .98;
-    }
-
-    .home-slide-name {
-        position: absolute;
-        right: clamp(3%, 8vw, 11%);
-        bottom: clamp(4rem, 8vw, 6rem);
-        color: rgba(255, 255, 255, .5);
-        font-size: clamp(1rem, 2vw, 1.55rem);
-        font-weight: 750;
-        letter-spacing: .12em;
-        text-transform: uppercase;
-    }
-
-    .home-slider-controls {
-        position: absolute;
-        z-index: 4;
-        left: 50%;
-        bottom: 1.35rem;
-        transform: translateX(-50%);
-        display: flex;
-        gap: .45rem;
-    }
-
-    .home-slider-controls button {
-        width: 22px;
-        height: 3px;
-        padding: 0;
-        border: 0;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, .22);
-    }
-
-    .home-slider-controls button.active {
-        width: 38px;
-        background: rgba(255, 255, 255, .85);
-    }
-
-    .home-hero-grid {
-        position: relative;
-        z-index: 3;
-        display: block;
-    }
-
-    .home-hero-copy {
-        width: min(780px, 100%);
-        margin-inline: auto;
-        text-align: center;
-    }
-
-    .home-kicker {
-        margin: 0 0 .85rem;
-        color: var(--ui-primary);
-        font-size: .74rem;
-        font-weight: 850;
-        letter-spacing: .1em;
-        text-transform: uppercase;
-    }
-
-    .home-kicker-light {
-        color: #8de4d8;
-    }
-
-    .home-title,
-    .home-section-title {
-        margin: 0;
-        color: var(--ui-text);
-        line-height: 1.08;
-        letter-spacing: -.025em;
-        text-wrap: balance;
-    }
-
-    .home-title {
-        max-width: 760px;
-        margin-inline: auto;
-        color: #fff;
-        font-size: clamp(2.6rem, 6vw, 4.8rem);
-        font-weight: 760;
-        text-shadow: 0 10px 34px rgba(0, 0, 0, .24);
-    }
-
-    .home-lead {
-        max-width: 690px;
-        margin: 1.25rem auto 0;
-        color: rgba(255, 255, 255, .94);
-        font-size: clamp(1.02rem, 1.7vw, 1.2rem);
-        line-height: 1.65;
-        font-weight: 520;
-    }
-
-    .home-support {
-        max-width: 650px;
-        margin: .9rem auto 0;
-        color: rgba(255, 255, 255, .70);
-        font-size: .95rem;
-        line-height: 1.75;
-    }
-
-    .home-actions {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: .8rem;
-        margin-top: 1.8rem;
-    }
-
-    .home-btn-ghost {
-        color: #fff;
-        border: 1px solid rgba(255, 255, 255, .22);
-        background: rgba(255, 255, 255, .07);
-        box-shadow: none;
-        backdrop-filter: blur(12px);
-    }
-
-    .home-btn-ghost:hover {
-        color: #fff;
-        border-color: rgba(255, 255, 255, .4);
-        background: rgba(255, 255, 255, .12);
-    }
-
-    .home-availability {
-        max-width: 620px;
-        margin: 1.45rem auto 0;
-        color: rgba(255, 255, 255, .64);
-        font-size: .78rem;
-        line-height: 1.65;
-        font-weight: 520;
-    }
-
-    .home-focus,
-    .home-featured-work,
-    .home-cta {
-        padding: clamp(4.5rem, 8vw, 7rem) 0;
-    }
-
-    .home-focus {
-        background: var(--ui-bg);
-    }
-
-    .home-featured-work {
-        background: var(--ui-surface);
-    }
-
-    .home-section-intro,
-    .home-section-header {
-        width: min(760px, 100%);
-        margin-inline: auto;
-        text-align: center;
-    }
-
-    .home-section-intro {
-        margin-bottom: 2.25rem;
-    }
-
-    .home-section-header {
-        display: block;
-        margin-bottom: 2.25rem;
-    }
-
-    .home-section-title {
-        max-width: 760px;
-        margin-inline: auto;
-        font-size: clamp(2rem, 4vw, 3.15rem);
-        font-weight: 780;
-    }
-
-    .home-section-copy {
-        max-width: 680px;
-        margin: .95rem auto 0;
-        color: var(--ui-text-2);
-        font-size: .98rem;
-        line-height: 1.8;
-    }
-
-    .home-section-header .section-link {
-        display: inline-flex;
-        margin-top: 1rem;
-    }
-
-    .home-focus-grid {
-        width: min(980px, 100%);
-        margin-inline: auto;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1rem;
-    }
-
-    .home-focus-card,
-    .home-project,
-    .home-cta-inner {
-        border: 1px solid var(--ui-border);
-        border-radius: var(--ui-radius);
-        background: var(--ui-surface);
-        box-shadow: var(--ui-shadow-line);
-    }
-
-    .home-focus-card {
-        min-height: 230px;
-        padding: clamp(1.35rem, 2.7vw, 1.8rem);
-        text-align: center;
-    }
-
-    .home-card-index {
-        display: inline-flex;
-        margin-bottom: 1.6rem;
-        color: var(--ui-primary);
-        font-size: .72rem;
-        font-weight: 900;
-        letter-spacing: .1em;
-    }
-
-    .home-focus-card h3 {
-        margin: 0 0 .7rem;
-        color: var(--ui-text);
-        font-size: 1.08rem;
-        line-height: 1.3;
-    }
-
-    .home-focus-card p {
-        margin: 0;
-        color: var(--ui-text-2);
-        font-size: .93rem;
-        line-height: 1.75;
-    }
-
-    .home-project-grid {
-        width: min(1040px, 100%);
-        margin-inline: auto;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 1.15rem;
-    }
-
-    .home-project {
-        overflow: hidden;
-        text-align: left;
-        transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
-    }
-
-    .home-project:hover {
-        transform: translateY(-4px);
-        border-color: rgba(15, 118, 110, .32);
-        box-shadow: var(--ui-shadow-line);
-    }
-
-    .home-project>a {
-        display: block;
-        height: 100%;
-        color: inherit;
-        text-decoration: none;
-    }
-
-    .home-project-image {
-        position: relative;
-        aspect-ratio: 16 / 10;
-        overflow: hidden;
-        background:
-            radial-gradient(circle at 30% 18%, rgba(255, 255, 255, .42), transparent 34%),
-            var(--ui-surface-2);
-    }
-
-    .home-project-image img {
-        width: 100%;
-        height: 100%;
-        display: block;
-        object-fit: cover;
-        filter: saturate(1.08) brightness(1.08) contrast(1.02);
-        transition: transform 260ms ease, filter 260ms ease;
-    }
-
-    .home-project-image::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background:
-            linear-gradient(180deg, rgba(255, 255, 255, .10), transparent 38%),
-            radial-gradient(circle at 70% 20%, rgba(15, 118, 110, .13), transparent 36%);
-        mix-blend-mode: screen;
-        opacity: .75;
-    }
-
-    .home-project:hover .home-project-image img {
-        transform: scale(1.03);
-        filter: saturate(1.14) brightness(1.12) contrast(1.03);
-    }
-
-    .home-project-placeholder {
-        width: 100%;
-        height: 100%;
-        display: grid;
-        place-items: center;
-        background:
-            radial-gradient(circle at 30% 20%, rgba(15, 118, 110, .18), transparent 32%),
-            linear-gradient(145deg, #0b1727, #13273d);
-    }
-
-    .home-project-placeholder span {
-        color: rgba(255, 255, 255, .9);
-        font-size: clamp(3rem, 7vw, 5rem);
-        font-weight: 850;
-    }
-
-    .home-project-body {
-        padding: 1.15rem;
-    }
-
-    .home-project-meta {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-    }
-
-    .home-project-status {
-        color: var(--ui-primary);
-        font-size: .7rem;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: .075em;
-    }
-
-    .home-project-arrow {
-        color: var(--ui-muted);
-    }
-
-    .home-project-body h3 {
-        margin: .55rem 0 .6rem;
-        color: var(--ui-text);
-        font-size: 1.08rem;
-        line-height: 1.3;
-    }
-
-    .home-project-body p {
-        margin: 0;
-        color: var(--ui-text-2);
-        font-size: .92rem;
-        line-height: 1.7;
-        display: -webkit-box;
-        -webkit-line-clamp: 3;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    .home-cta {
-        background: var(--ui-bg);
-    }
-
-    .home-cta-inner {
-        width: min(860px, 100%);
-        margin-inline: auto;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 1.4rem;
-        padding: clamp(2rem, 5vw, 3.2rem);
-        text-align: center;
-    }
-
-    .home-cta-inner .home-section-title {
-        max-width: 720px;
-    }
-
-    .home-cta-inner p:not(.home-kicker) {
-        max-width: 620px;
-        margin: .8rem auto 0;
-        color: var(--ui-text-2);
-        line-height: 1.75;
-    }
-
-    @media (max-width: 980px) {
-        .home-slide::before {
-            width: min(52vw, 400px);
-            right: -8%;
-            opacity: .5;
-        }
-
-        .home-slide-name {
-            display: none;
-        }
-
-        .home-focus-grid,
-        .home-project-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .home-focus-card:last-child,
-        .home-project:last-child {
-            grid-column: 1 / -1;
-            width: min(100%, 500px);
-            justify-self: center;
-        }
-    }
-
-    @media (max-width: 640px) {
-        .home-hero {
-            min-height: 690px;
-            padding: 4.75rem 0 4.25rem;
-        }
-
-        .home-hero::before {
-            background:
-                linear-gradient(180deg, rgba(3, 7, 18, .70) 0%, rgba(3, 7, 18, .58) 56%, rgba(3, 7, 18, .78) 100%),
-                radial-gradient(circle at 50% 30%, rgba(15, 118, 110, .20), transparent 34%);
-        }
-
-        .home-title {
-            font-size: clamp(2.25rem, 11vw, 3.2rem);
-        }
-
-        .home-lead {
-            font-size: .98rem;
-        }
-
-        .home-support {
-            font-size: .88rem;
-        }
-
-        .home-actions {
-            display: grid;
-            grid-template-columns: 1fr;
-        }
-
-        .home-actions .btn {
-            width: 100%;
-        }
-
-        .home-slide::before {
-            width: 72vw;
-            right: -28%;
-            top: 32%;
-            opacity: .52;
-        }
-
-        .home-focus-grid,
-        .home-project-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .home-focus-card:last-child,
-        .home-project:last-child {
-            grid-column: auto;
-            width: 100%;
-        }
-
-        .home-focus-card {
-            min-height: 0;
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-
-        .home-slide,
-        .home-slide::before,
-        .home-project,
-        .home-project-image img {
-            transition: none !important;
-        }
-    }
-</style>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const slider = document.querySelector('[data-home-slider]');
-        if (!slider) return;
-
-        const slides = Array.from(slider.querySelectorAll('.home-slide'));
-        const buttons = Array.from(slider.querySelectorAll('.home-slider-controls button'));
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let index = 0;
-        let timer = null;
-
-        function showSlide(nextIndex) {
-            index = nextIndex;
-            slides.forEach((slide, slideIndex) => {
-                slide.classList.toggle('active', slideIndex === index);
-            });
-            buttons.forEach((button, buttonIndex) => {
-                button.classList.toggle('active', buttonIndex === index);
-            });
-        }
-
-        function startSlider() {
-            if (reduceMotion || slides.length < 2) return;
-            window.clearInterval(timer);
-            timer = window.setInterval(function () {
-                showSlide((index + 1) % slides.length);
-            }, 6500);
-        }
-
-        document.addEventListener('visibilitychange', function () {
-            if (document.hidden) {
-                window.clearInterval(timer);
-            } else {
-                startSlider();
-            }
-        });
-
-        startSlider();
-    });
-</script>
+{{ ui.cta_band('Looking for an engineer who can contribute across the whole product stack?',
+    'Open to software engineering roles, product development, and technical collaboration. I usually reply within a day or two.',
+    profile=profile) }}
 {% endblock %}

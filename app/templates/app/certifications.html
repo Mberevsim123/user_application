@@ -1,76 +1,63 @@
 {% extends 'app/base.html' %}
+{% import 'app/components/ui.html' as ui with context %}
 
-{% block title %}Certifications · {{ profile.full_name if profile else site_name if site_name else 'Portfolio' }}{% endblock %}
+{% block title %}Certifications · {{ site_profile.full_name if site_profile else site_name }}{% endblock %}
+{% block description %}Professional certifications and verified credentials.{% endblock %}
+{% block body_class %}page-career{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/career.css') }}">
+{% endblock %}
 
 {% block content %}
-<section class="page-header">
-    <div class="container">
-        <h1 class="page-title">Certifications</h1>
-        <p class="page-subtitle">Professional development and verified credentials.</p>
-    </div>
-</section>
+{% call ui.page_hero('Certifications', lead='Professional development and independently verifiable credentials.', eyebrow='Credentials', crumb_url=url_for('app.about'), crumb_label='About') %}
+<a href="{{ url_for('app.education') }}" class="btn">{{ ui.icon('graduation') }} Education</a>
+{% endcall %}
 
-<section class="certifications-section">
+<section class="section" aria-label="Certifications">
     <div class="container">
-        {% if stats and stats.total > 0 %}
-            <div class="certification-stats">
-                <div class="stat-card">
-                    <span class="stat-number">{{ stats.total }}</span>
-                    <span class="stat-label">Total Certifications</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-number">{{ stats.verified }}</span>
-                    <span class="stat-label">Verified</span>
-                </div>
-                <div class="stat-card">
-                    <span class="stat-number">{{ stats.active }}</span>
-                    <span class="stat-label">Active</span>
-                </div>
-            </div>
+        {% if stats and stats.total %}
+        <div class="stats career-stats" data-reveal>
+            {{ ui.stat(stats.total, 'Certifications') }}
+            {{ ui.stat(stats.verified, 'Verified') }}
+            {{ ui.stat(stats.active, 'Currently active') }}
+        </div>
         {% endif %}
 
-        <div class="certifications-grid">
+        {% if certifications %}
+        <div class="grid grid--3">
             {% for cert in certifications %}
-                <article class="certification-card">
-                    <div class="certification-header">
-                        {% if cert.logo_url %}
-                            <img src="{{ cert.logo_url }}" alt="{{ cert.issuer }}" class="certification-logo">
-                        {% endif %}
-                        <div class="certification-meta">
-                            <span class="certification-issuer">{{ cert.issuer }}</span>
-                            <span class="certification-date">{{ cert.date_range_display }}</span>
-                        </div>
+            <article class="card card--interactive credential" data-reveal>
+                <div class="credential__head">
+                    <span class="credential__logo">
+                        {% if cert.logo_url %}<img src="{{ cert.logo_url|media_url }}" alt="" width="44" height="44" loading="lazy">{% else %}{{ ui.icon('award') }}{% endif %}
+                    </span>
+                    <div class="credential__badges">
+                        {% if cert.is_verified %}<span class="badge badge--success">{{ ui.icon('check') }} Verified</span>{% endif %}
+                        {% if cert.is_expired %}<span class="badge badge--danger">Expired</span>{% elif cert.is_lifetime %}<span class="badge badge--neutral">Lifetime</span>{% endif %}
                     </div>
-                    <h3 class="certification-name">{{ cert.name }}</h3>
-                    {% if cert.credential_id %}
-                        <p class="certification-credential">Credential ID: {{ cert.credential_id }}</p>
-                    {% endif %}
-                    {% if cert.description %}
-                        <p class="certification-description">{{ cert.description }}</p>
-                    {% endif %}
-                    <div class="certification-badges">
-                        {% if cert.is_verified %}
-                            <span class="badge badge-verified">Verified</span>
-                        {% endif %}
-                        {% if cert.is_lifetime %}
-                            <span class="badge badge-lifetime">Lifetime</span>
-                        {% endif %}
-                        {% if cert.is_expired %}
-                            <span class="badge badge-expired">Expired</span>
-                        {% endif %}
-                    </div>
-                    {% if cert.credential_url %}
-                        <a href="{{ cert.credential_url }}" target="_blank" rel="noopener" class="btn btn-secondary btn-small">
-                            Verify Credential →
-                        </a>
-                    {% endif %}
-                </article>
-            {% else %}
-                <div class="empty-state">
-                    <p>No certifications added yet.</p>
                 </div>
+                <div class="card__body">
+                    <p class="card__meta"><span class="accent">{{ cert.issuer }}</span></p>
+                    <h2 class="card__title">{{ cert.name }}</h2>
+                    <p class="credential__dates">{{ ui.icon('calendar') }} {{ cert.date_range_display }}</p>
+                    {% if cert.description %}<p class="card__text">{{ cert.description }}</p>{% endif %}
+                    {% if cert.skills_acquired %}
+                    <ul class="chips" role="list">
+                        {% for skill in cert.skills_acquired.split(',')[:4] if skill.strip() %}<li class="chip chip--soft">{{ skill.strip() }}</li>{% endfor %}
+                    </ul>
+                    {% endif %}
+                    <div class="card__foot credential__foot">
+                        {% if cert.credential_id %}<span class="credential__id" title="Credential ID">{{ cert.credential_id }}</span>{% else %}<span></span>{% endif %}
+                        {% if cert.credential_url %}<a href="{{ cert.credential_url }}" target="_blank" rel="noopener noreferrer" class="link">Verify {{ ui.icon('arrow-up-right') }}</a>{% endif %}
+                    </div>
+                </div>
+            </article>
             {% endfor %}
         </div>
+        {% else %}
+        {{ ui.empty_state('No certifications yet', icon_name='award') }}
+        {% endif %}
     </div>
 </section>
 {% endblock %}

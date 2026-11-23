@@ -82,5 +82,6 @@ class SkillService(BaseService[Skill]):
             'category': s.category,
             'proficiency': s.proficiency_percentage,
             'level': s.proficiency_level,
+            'years': s.years_experience,
             'icon': s.icon_class
         } for s in skills]

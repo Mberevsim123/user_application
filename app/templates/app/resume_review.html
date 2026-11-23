@@ -1,170 +1,45 @@
 {% extends 'app/base.html' %}
+{% import 'app/components/ui.html' as ui with context %}
 
-{% block title %}Resume · {{ profile.full_name if profile else site_name if site_name else 'Portfolio' }}{% endblock %}
+{% block title %}Résumé · {{ profile.full_name if profile else site_name }}{% endblock %}
+{% block description %}{{ profile.headline if profile else 'Professional résumé' }}{% endblock %}
+{% block body_class %}page-resume{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/resume.css') }}">
+{% endblock %}
 
 {% block content %}
-<section class="resume-page">
-    <div class="container">
-        <div class="resume-page-header">
-            <p class="section-eyebrow">Resume</p>
-            <h1 class="page-title">{{ profile.full_name if profile else 'Professional Resume' }}</h1>
-            <p class="page-subtitle">
-                {{ profile.headline if profile else 'Professional experience, skills, and credentials.' }}
-            </p>
+{% call ui.page_hero(profile.full_name if profile else 'Résumé', lead=profile.headline if profile else 'Professional experience, skills and credentials.', eyebrow='Résumé', crumb_url=url_for('app.about'), crumb_label='About') %}
+{% if resume_available %}<a href="{{ url_for('app.resume_download') }}" class="btn btn--primary">{{ ui.icon('download') }} Download</a>{% endif %}
+<a href="{{ url_for('app.contact') }}" class="btn">Get in touch</a>
+{% endcall %}
 
-            <div class="resume-page-actions">
-                <a href="{{ url_for('app.about') }}" class="btn btn-secondary">Back to About</a>
+<section class="section section--sm" aria-label="Résumé document">
+    <div class="container">
+        <div class="viewer" data-reveal="scale">
+            <div class="viewer__bar">
+                <span class="viewer__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="viewer__name">{{ ui.icon('file') }} {{ (profile.full_name if profile else 'resume')|lower|replace(' ', '-') }}-resume</span>
+                {% if resume_available %}<a href="{{ url_for('app.resume_file') }}" target="_blank" rel="noopener" class="viewer__open">Open {{ ui.icon('external') }}</a>{% endif %}
+            </div>
+
+            {% if resume_available and resume_is_pdf %}
+            <iframe class="viewer__frame" src="{{ url_for('app.resume_file') }}" title="{{ profile.full_name if profile else 'Résumé' }} résumé"></iframe>
+            {% elif resume_available and resume_is_docx and resume_preview_html %}
+            <div class="viewer__doc prose">{{ resume_preview_html }}</div>
+            {% else %}
+            <div class="viewer__state">
                 {% if resume_available %}
-                    <a href="{{ url_for('app.resume_download') }}" class="btn btn-primary">Download Resume</a>
+                {{ ui.empty_state('Preview unavailable', 'This file format can’t be previewed in the browser, but it’s ready to download.', icon_name='file', action_url=url_for('app.resume_download'), action_label='Download résumé') }}
+                {% elif profile and profile.resume_url %}
+                {{ ui.empty_state('Résumé file not found', 'The file could not be located on the server. Please upload it again from the admin profile page.', icon_name='alert') }}
+                {% else %}
+                {{ ui.empty_state('Résumé not available yet', 'In the meantime, the About page covers experience, skills and credentials.', icon_name='file', action_url=url_for('app.about'), action_label='View About page') }}
                 {% endif %}
             </div>
-        </div>
-
-        <div class="resume-viewer-panel">
-            {% if resume_available %}
-                {% if resume_is_pdf %}
-                    <iframe
-                        class="resume-frame"
-                        src="{{ url_for('app.resume_file') }}"
-                        title="{{ profile.full_name if profile else 'Resume' }} resume preview"
-                    ></iframe>
-                {% elif resume_is_docx and resume_preview_html %}
-                    <div class="resume-docx-preview">
-                        {{ resume_preview_html }}
-                    </div>
-                {% elif resume_is_docx %}
-                    <div class="resume-file-state">
-                        <h2>Resume Preview Unavailable</h2>
-                        <p>The DOCX file is available for download, but its text could not be extracted for browser review.</p>
-                        <a href="{{ url_for('app.resume_download') }}" class="btn btn-primary">Download Resume</a>
-                    </div>
-                {% else %}
-                    <div class="resume-file-state">
-                        <h2>Resume File Ready</h2>
-                        <p>This resume file is available, but your browser may not preview this format inline.</p>
-                        <a href="{{ url_for('app.resume_download') }}" class="btn btn-primary">Download Resume</a>
-                    </div>
-                {% endif %}
-            {% else %}
-                <div class="resume-file-state">
-                    {% if profile and profile.resume_url %}
-                        <h2>Resume File Not Found</h2>
-                        <p>The profile has a saved resume URL, but the file could not be found on the server. Upload the resume again from the admin profile page.</p>
-                    {% else %}
-                        <h2>Resume Not Available</h2>
-                        <p>The profile resume has not been uploaded yet.</p>
-                    {% endif %}
-                    <a href="{{ url_for('app.about') }}" class="btn btn-secondary">Back to About</a>
-                </div>
             {% endif %}
         </div>
     </div>
 </section>
-{% endblock %}
-
-{% block extra_css %}
-<style>
-    .resume-page {
-        padding: calc(var(--nav-height) + clamp(2.5rem, 5vw, 4rem)) 0 var(--spacing-3xl);
-        background: var(--ui-bg);
-    }
-
-    .resume-page .container {
-        max-width: 980px;
-    }
-
-    .resume-page-header {
-        max-width: 760px;
-        margin-bottom: var(--spacing-xl);
-    }
-
-    .resume-page-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.8rem;
-        margin-top: 1.5rem;
-    }
-
-    .resume-viewer-panel {
-        overflow: hidden;
-        min-height: 520px;
-        border: 1px solid var(--ui-border);
-        border-radius: var(--ui-radius);
-        background: #fff;
-        box-shadow: var(--ui-shadow-line);
-    }
-
-    .resume-frame {
-        display: block;
-        width: 100%;
-        min-height: min(78vh, 900px);
-        border: 0;
-        background: var(--ui-surface);
-    }
-
-    .resume-docx-preview {
-        max-width: 760px;
-        margin: 0 auto;
-        padding: clamp(1.5rem, 5vw, 3rem);
-        color: var(--ui-text);
-        font-size: 1rem;
-        line-height: 1.72;
-    }
-
-    .resume-docx-preview h2 {
-        margin: 1.7rem 0 0.65rem;
-        color: var(--ui-text);
-        font-size: clamp(1.18rem, 2vw, 1.45rem);
-        line-height: 1.25;
-    }
-
-    .resume-docx-preview h2:first-child,
-    .resume-docx-preview p:first-child {
-        margin-top: 0;
-    }
-
-    .resume-docx-preview p {
-        margin: 0 0 0.8rem;
-        color: var(--ui-text-2);
-    }
-
-    .resume-docx-preview .resume-list-item {
-        position: relative;
-        padding-left: 1rem;
-    }
-
-    .resume-docx-preview .resume-list-item::before {
-        content: "";
-        position: absolute;
-        left: 0;
-        top: 0.78em;
-        width: 5px;
-        height: 5px;
-        border-radius: 50%;
-        background: var(--ui-primary);
-    }
-
-    .resume-file-state {
-        min-height: 520px;
-        display: grid;
-        place-content: center;
-        justify-items: center;
-        gap: 0.85rem;
-        padding: clamp(1.5rem, 5vw, 3rem);
-        text-align: center;
-    }
-
-    .resume-file-state h2 {
-        margin: 0;
-        color: var(--ui-text);
-        font-size: clamp(1.35rem, 3vw, 2rem);
-    }
-
-    .resume-file-state p {
-        max-width: 520px;
-        margin: 0;
-        color: var(--ui-text-2);
-        line-height: 1.7;
-    }
-</style>
 {% endblock %}

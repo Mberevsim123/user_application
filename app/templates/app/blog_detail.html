@@ -1,648 +1,138 @@
 {% extends 'app/base.html' %}
+{% import 'app/components/ui.html' as ui with context %}
 
-{% block title %}{{ post.seo_title if post.seo_title else post.title }} · {{ site_name if site_name else 'Portfolio'
-}}{% endblock %}
-{% block description %}{{ post.seo_description if post.seo_description else post.excerpt }}{% endblock %}
+{% block title %}{{ post.seo_title or post.title }} · {{ site_profile.full_name if site_profile else site_name }}{% endblock %}
+{% block description %}{{ post.seo_description or post.excerpt }}{% endblock %}
 {% block og_title %}{{ post.title }}{% endblock %}
 {% block og_description %}{{ post.excerpt }}{% endblock %}
-
-{% block extra_css %}
-<style>
-    /* Self-contained blog palette — same tokens/fallbacks as blog.html so
-       the listing and detail pages always match, even if global vars
-       differ or are missing. */
-    .blog-detail-page {
-        --blog-accent: var(--ui-primary, #0f766e);
-        --blog-accent-soft: rgba(15, 118, 110, 0.1);
-        --blog-text: var(--ui-text, #0f172a);
-        --blog-text-secondary: var(--ui-text-2, #475569);
-        --blog-text-muted: var(--ui-muted, #667085);
-        --blog-text-inverse: #ffffff;
-        --blog-surface: var(--ui-surface, #ffffff);
-        --blog-border: var(--ui-border, #dbe3ec);
-        --blog-radius: var(--ui-radius, 8px);
-        --blog-transition: var(--transition-fast, 150ms ease);
-    }
-
-    .post-hero {
-        padding: clamp(2.5rem, 6vw, 4.5rem) 0 var(--spacing-xl);
-        border-bottom: 1px solid var(--blog-border);
-    }
-
-    .blog-detail-page .container {
-        max-width: 1040px;
-    }
-
-    .post-breadcrumb {
-        margin-bottom: var(--spacing-md);
-    }
-
-    .post-breadcrumb a {
-        color: var(--blog-text-muted);
-        text-decoration: none;
-        font-size: var(--font-size-sm);
-    }
-
-    .post-breadcrumb a:hover {
-        color: var(--blog-accent);
-    }
-
-    .post-meta-row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.75rem;
-        margin-bottom: var(--spacing-md);
-        font-size: var(--font-size-sm);
-        color: var(--blog-text-muted);
-    }
-
-    .post-category {
-        color: var(--blog-accent);
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        font-size: var(--font-size-xs);
-    }
-
-    .post-title {
-        font-size: clamp(2.1rem, 4.7vw, 3.7rem);
-        font-weight: 850;
-        color: var(--blog-text);
-        line-height: 1.06;
-        margin-bottom: var(--spacing-md);
-        max-width: 760px;
-    }
-
-    .post-excerpt {
-        max-width: 700px;
-        color: var(--blog-text-secondary);
-        font-size: clamp(1.05rem, 2vw, 1.25rem);
-        line-height: 1.7;
-        margin: 0 0 var(--spacing-md);
-    }
-
-    .post-author-row {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        color: var(--blog-text-secondary);
-        font-size: var(--font-size-sm);
-    }
-
-    .post-hero-image {
-        margin: var(--spacing-xl) 0 0;
-        border-radius: var(--blog-radius);
-        overflow: hidden;
-        aspect-ratio: 16 / 8;
-        background: var(--blog-surface);
-        border: 1px solid var(--blog-border);
-        max-width: 920px;
-    }
-
-    .post-hero-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .post-layout {
-        display: grid;
-        grid-template-columns: minmax(0, 700px) 270px;
-        gap: clamp(1.75rem, 4.5vw, 3rem);
-        align-items: start;
-        padding: var(--spacing-xl) 0;
-        justify-content: center;
-    }
-
-    .post-body-wrap {
-        min-width: 0;
-    }
-
-    .post-body {
-        color: var(--blog-text);
-        font-size: 1rem;
-        line-height: 1.78;
-        max-width: 700px;
-    }
-
-    .post-body > :first-child {
-        margin-top: 0;
-    }
-
-    .post-body h1 {
-        font-size: clamp(1.55rem, 2.4vw, 2rem);
-        font-weight: 820;
-        margin: 2.4rem 0 0.8rem;
-        line-height: 1.18;
-    }
-
-    .post-body h2 {
-        font-size: clamp(1.35rem, 2vw, 1.7rem);
-        font-weight: 800;
-        margin: 2.25rem 0 0.75rem;
-        line-height: 1.22;
-    }
-
-    .post-body h3 {
-        font-size: clamp(1.12rem, 1.7vw, 1.35rem);
-        font-weight: 780;
-        margin: 1.8rem 0 0.65rem;
-        line-height: 1.28;
-    }
-
-    .post-body p {
-        margin-bottom: 1.05rem;
-    }
-
-    .post-body ul,
-    .post-body ol {
-        margin: 0 0 var(--spacing-md) 1.3rem;
-        padding: 0;
-    }
-
-    .post-body li {
-        margin-bottom: 0.45rem;
-    }
-
-    .post-body strong {
-        font-weight: 780;
-        color: var(--blog-text);
-    }
-
-    .post-body > h1:first-child,
-    .post-body > h2:first-child,
-    .post-body > h3:first-child {
-        margin-top: 0;
-    }
-
-    .post-body a {
-        color: var(--blog-accent);
-    }
-
-    .post-body pre {
-        background: var(--blog-surface);
-        border: 1px solid var(--blog-border);
-        border-radius: var(--blog-radius);
-        padding: var(--spacing-md);
-        overflow-x: auto;
-        margin-bottom: var(--spacing-md);
-    }
-
-    .post-body code {
-        font-family: 'SFMono-Regular', Consolas, monospace;
-        font-size: 0.9em;
-    }
-
-    .post-body img {
-        max-width: 100%;
-        border-radius: var(--blog-radius);
-        margin: var(--spacing-md) 0;
-    }
-
-    .post-body blockquote {
-        border-left: 3px solid var(--blog-accent);
-        padding-left: var(--spacing-md);
-        color: var(--blog-text-secondary);
-        font-style: italic;
-        margin: var(--spacing-md) 0;
-    }
-
-    .post-publish-panel {
-        position: sticky;
-        top: 96px;
-        border: 1px solid var(--blog-border);
-        border-radius: var(--blog-radius);
-        background: var(--blog-surface);
-        padding: var(--spacing-lg);
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
-    }
-
-    .post-publish-title {
-        margin: 0 0 var(--spacing-md);
-        color: var(--blog-text);
-        font-size: var(--font-size-base);
-        font-weight: 800;
-    }
-
-    .post-publish-list {
-        display: grid;
-        gap: 0.85rem;
-        margin: 0;
-    }
-
-    .post-publish-item {
-        display: grid;
-        gap: 0.2rem;
-        padding-bottom: 0.85rem;
-        border-bottom: 1px solid var(--blog-border);
-    }
-
-    .post-publish-item:last-child {
-        padding-bottom: 0;
-        border-bottom: 0;
-    }
-
-    .post-publish-label {
-        color: var(--blog-text-muted);
-        font-size: var(--font-size-xs);
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-    }
-
-    .post-publish-value {
-        color: var(--blog-text);
-        font-size: var(--font-size-sm);
-        font-weight: 650;
-        line-height: 1.45;
-    }
-
-    /* Tags */
-    .post-tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-top: var(--spacing-lg);
-        padding-top: var(--spacing-lg);
-        border-top: 1px solid var(--blog-border);
-    }
-
-    .post-tag {
-        font-size: var(--font-size-xs);
-        color: var(--tag-color, var(--blog-accent));
-        background: color-mix(in srgb, var(--tag-color, var(--blog-accent)) 10%, #ffffff);
-        border: 1px solid color-mix(in srgb, var(--tag-color, var(--blog-accent)) 34%, var(--blog-border));
-        padding: 0.25rem 0.7rem;
-        border-radius: 999px;
-        font-weight: 700;
-    }
-
-    /* Comments */
-    .comments-section {
-        max-width: 700px;
-        margin: 0 auto;
-        padding: var(--spacing-xl) 0;
-        border-top: 1px solid var(--blog-border);
-    }
-
-    .comments-heading {
-        font-size: var(--font-size-lg);
-        font-weight: 700;
-        margin-bottom: var(--spacing-lg);
-    }
-
-    .comment {
-        display: flex;
-        gap: var(--spacing-md);
-        padding: var(--spacing-md) 0;
-        border-bottom: 1px solid var(--blog-border);
-    }
-
-    .comment-avatar {
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
-        background: var(--blog-accent);
-        color: var(--blog-text-inverse);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 600;
-        font-size: var(--font-size-sm);
-        flex-shrink: 0;
-    }
-
-    .comment-body {
-        flex: 1;
-    }
-
-    .comment-author {
-        font-weight: 600;
-        font-size: var(--font-size-sm);
-        color: var(--blog-text);
-    }
-
-    .comment-date {
-        font-size: var(--font-size-xs);
-        color: var(--blog-text-muted);
-        margin-left: 0.5rem;
-    }
-
-    .comment-content {
-        margin-top: 0.25rem;
-        color: var(--blog-text-secondary);
-        font-size: var(--font-size-sm);
-        line-height: 1.6;
-    }
-
-    .comment-replies {
-        margin-top: var(--spacing-md);
-        padding-left: var(--spacing-lg);
-        border-left: 2px solid var(--blog-border);
-    }
-
-    .comments-empty {
-        color: var(--blog-text-muted);
-        font-size: var(--font-size-sm);
-        padding: var(--spacing-md) 0;
-    }
-
-    /* Comment form */
-    .comment-form {
-        margin-top: var(--spacing-xl);
-        padding-top: var(--spacing-xl);
-        border-top: 1px solid var(--blog-border);
-    }
-
-    .comment-form-panel {
-        border: 1px solid var(--blog-border);
-        border-radius: var(--blog-radius);
-        background: var(--blog-surface);
-        padding: var(--spacing-lg);
-    }
-
-    .form-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: var(--spacing-md);
-    }
-
-    @media (max-width: 600px) {
-        .form-row {
-            grid-template-columns: 1fr;
-        }
-    }
-
-    .form-group {
-        margin-bottom: var(--spacing-md);
-    }
-
-    .form-label {
-        display: block;
-        font-size: var(--font-size-sm);
-        font-weight: 500;
-        color: var(--blog-text);
-        margin-bottom: 0.35rem;
-    }
-
-    .form-control {
-        width: 100%;
-        padding: 0.65rem 0.85rem;
-        border: 1px solid var(--blog-border);
-        border-radius: var(--blog-radius);
-        font-size: var(--font-size-sm);
-        color: var(--blog-text);
-        background: #ffffff;
-        transition: border-color var(--blog-transition);
-    }
-
-    .form-control:focus {
-        outline: none;
-        border-color: var(--blog-accent);
-    }
-
-    textarea.form-control {
-        resize: vertical;
-        min-height: 110px;
-    }
-
-    .form-error {
-        color: #dc2626;
-        font-size: var(--font-size-xs);
-        margin-top: 0.25rem;
-    }
-
-    .form-alert {
-        padding: var(--spacing-md);
-        border-radius: var(--blog-radius);
-        font-size: var(--font-size-sm);
-        margin-bottom: var(--spacing-md);
-    }
-
-    .form-alert-success {
-        background: rgba(34, 197, 94, 0.1);
-        color: #16a34a;
-        border: 1px solid rgba(34, 197, 94, 0.25);
-    }
-
-    @media (max-width: 920px) {
-        .post-layout {
-            grid-template-columns: 1fr;
-            max-width: 700px;
-            margin-inline: auto;
-        }
-
-        .post-publish-panel {
-            position: static;
-            order: -1;
-        }
-    }
-
-    @media (max-width: 640px) {
-        .post-hero {
-            padding-top: var(--spacing-xl);
-        }
-
-        .post-meta-row {
-            gap: 0.45rem;
-        }
-
-        .post-title {
-            font-size: clamp(2rem, 10vw, 2.65rem);
-        }
-    }
-</style>
+{% block og_type %}article{% endblock %}
+{% block body_class %}page-writing page-post{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/pages/writing.css') }}">
 {% endblock %}
 
 {% block content %}
-<article class="blog-detail-page">
+{% set cover = post.featured_image_url|media_url %}
+{% set author_name = post.author.username if post.author else (site_profile.full_name if site_profile else None) %}
+<div class="progress" data-progress="article-body" aria-hidden="true"></div>
+
+<article>
     <header class="post-hero">
-        <div class="container">
-            <div class="post-breadcrumb">
-                <a href="{{ url_for('app.blog') }}">&larr; Back to Blog</a>
-            </div>
-
-            <div class="post-meta-row">
-                {% if post.category %}
-                <span class="post-category">{{ post.category }}</span>
-                {% endif %}
-                <span>{{ post.published_at.strftime('%B %d, %Y') if post.published_at else '' }}</span>
-                <span>&middot;</span>
+        <div class="container container--read">
+            <a class="page-hero__crumb" href="{{ url_for('app.blog') }}">{{ ui.icon('arrow-left') }} All writing</a>
+            <p class="card__meta post-hero__meta">
+                {% if post.category %}<a class="accent" href="{{ url_for('app.blog', category=post.category) }}">{{ post.category }}</a>{% endif %}
+                {% if post.published_at %}<time datetime="{{ post.published_at.isoformat() }}">{{ post.published_at.strftime('%B %d, %Y') }}</time>{% endif %}
                 <span>{{ post.estimated_read_time }} min read</span>
-                <span>&middot;</span>
-                <span>{{ post.view_count }} views</span>
-            </div>
-
-            <h1 class="post-title">{{ post.title }}</h1>
-
-            {% if post.excerpt %}
-            <p class="post-excerpt">{{ post.excerpt }}</p>
-            {% endif %}
-
-            {% if post.author %}
-            <div class="post-author-row">
-                <span>By {{ post.author.username }}</span>
-            </div>
-            {% endif %}
-
-            {% if post.featured_image_url %}
-            <div class="post-hero-image">
-                <img src="{{ post.featured_image_url }}" alt="{{ post.featured_image_alt or post.title }}" width="1200" height="600">
+            </p>
+            <h1 class="post-hero__title">{{ post.title }}</h1>
+            {% if post.excerpt %}<p class="post-hero__lead">{{ post.excerpt }}</p>{% endif %}
+            {% if author_name %}
+            <div class="byline">
+                <span class="avatar avatar--md">{{ author_name[:1]|upper }}</span>
+                <div>
+                    <strong>{{ author_name }}</strong>
+                    <span>{% if post.updated_at and post.published_at and post.updated_at.date() > post.published_at.date() %}Updated {{ post.updated_at.strftime('%b %d, %Y') }} · {% endif %}{{ post.view_count }} views</span>
+                </div>
             </div>
             {% endif %}
         </div>
     </header>
 
-    <div class="container">
-        <div class="post-layout">
-            <div class="post-body-wrap">
-                <div class="post-body">
-                    {{ post_body_html }}
-                </div>
+    {% if cover %}
+    <figure class="container post-cover" data-reveal="scale">
+        <img src="{{ cover }}" alt="{{ post.featured_image_alt or post.title }}" width="1600" height="840" fetchpriority="high">
+    </figure>
+    {% endif %}
 
-                {% if post_tags %}
-                <div class="post-tags">
-                    {% for tag in post_tags %}
-                    <span class="post-tag" {% if tag.color %}style="--tag-color: {{ tag.color }}"{% endif %}>{{ tag.name }}</span>
-                    {% endfor %}
-                </div>
-                {% endif %}
-            </div>
+    <div class="container container--read post-body" id="article-body">
+        <div class="prose">{{ post_body_html }}</div>
 
-            <aside class="post-publish-panel" aria-label="Post publishing details">
-                <h2 class="post-publish-title">Publish Details</h2>
-                <dl class="post-publish-list">
-                    <div class="post-publish-item">
-                        <dt class="post-publish-label">Status</dt>
-                        <dd class="post-publish-value">{{ post.status|title }}</dd>
-                    </div>
-                    {% if post.published_at %}
-                    <div class="post-publish-item">
-                        <dt class="post-publish-label">Published</dt>
-                        <dd class="post-publish-value">{{ post.published_at.strftime('%B %d, %Y') }}</dd>
-                    </div>
-                    {% endif %}
-                    {% if post.updated_at %}
-                    <div class="post-publish-item">
-                        <dt class="post-publish-label">Updated</dt>
-                        <dd class="post-publish-value">{{ post.updated_at.strftime('%B %d, %Y') }}</dd>
-                    </div>
-                    {% endif %}
-                    {% if post.author %}
-                    <div class="post-publish-item">
-                        <dt class="post-publish-label">Author</dt>
-                        <dd class="post-publish-value">{{ post.author.username }}</dd>
-                    </div>
-                    {% endif %}
-                    {% if post.category %}
-                    <div class="post-publish-item">
-                        <dt class="post-publish-label">Category</dt>
-                        <dd class="post-publish-value">{{ post.category }}</dd>
-                    </div>
-                    {% endif %}
-                    <div class="post-publish-item">
-                        <dt class="post-publish-label">Reading Time</dt>
-                        <dd class="post-publish-value">{{ post.estimated_read_time }} min read</dd>
-                    </div>
-                    <div class="post-publish-item">
-                        <dt class="post-publish-label">Views</dt>
-                        <dd class="post-publish-value">{{ post.view_count }}</dd>
-                    </div>
-                    <div class="post-publish-item">
-                        <dt class="post-publish-label">Comments</dt>
-                        <dd class="post-publish-value">{{ comment_count }}</dd>
-                    </div>
-                </dl>
-            </aside>
-        </div>
-
-        <section class="comments-section" aria-label="Comments">
-            <h2 class="comments-heading">
-                Comments {% if comment_count %}({{ comment_count }}){% endif %}
-            </h2>
-
-            {% if comments %}
-            {% for comment in comments %}
-            <div class="comment">
-                <div class="comment-avatar">{{ comment.author_name[0] | upper }}</div>
-                <div class="comment-body">
-                    <div>
-                        <span class="comment-author">{{ comment.author_name }}</span>
-                        <span class="comment-date">{{ comment.created_at.strftime('%b %d, %Y') if comment.created_at
-                            else '' }}</span>
-                    </div>
-                    <p class="comment-content">{{ comment.content }}</p>
-
-                    {% set approved_replies = comment.approved_replies %}
-                    {% if approved_replies %}
-                    <div class="comment-replies">
-                        {% for reply in approved_replies %}
-                        <div class="comment">
-                            <div class="comment-avatar">{{ reply.author_name[0] | upper }}</div>
-                            <div class="comment-body">
-                                <div>
-                                    <span class="comment-author">{{ reply.author_name }}</span>
-                                    <span class="comment-date">{{ reply.created_at.strftime('%b %d, %Y') if
-                                        reply.created_at else '' }}</span>
-                                </div>
-                                <p class="comment-content">{{ reply.content }}</p>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-            {% endfor %}
-            {% else %}
-            <p class="comments-empty">No comments yet — be the first to share your thoughts.</p>
-            {% endif %}
-
-            <div class="comment-form comment-form-panel">
-                {% if comment_success %}
-                <div class="form-alert form-alert-success">
-                    Thanks — your comment has been submitted and is awaiting approval.
-                </div>
-                {% else %}
-                <h3 class="comments-heading" style="font-size: var(--font-size-base);">Leave a comment</h3>
-                <form method="POST" action="{{ url_for('app.blog_add_comment', slug=post.slug) }}" novalidate>
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
-
-                    <div class="form-row">
-                        <div class="form-group">
-                            <label class="form-label" for="author_name">Name</label>
-                            <input type="text" id="author_name" name="author_name" class="form-control"
-                                value="{{ comment_form_data.author_name if comment_form_data else '' }}" required
-                                minlength="2">
-                            {% if comment_errors and comment_errors.author_name %}
-                            <p class="form-error">{{ comment_errors.author_name }}</p>
-                            {% endif %}
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="author_email">Email (not published)</label>
-                            <input type="email" id="author_email" name="author_email" class="form-control"
-                                value="{{ comment_form_data.author_email if comment_form_data else '' }}" required>
-                            {% if comment_errors and comment_errors.author_email %}
-                            <p class="form-error">{{ comment_errors.author_email }}</p>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="content">Comment</label>
-                        <textarea id="content" name="content" class="form-control" required
-                            minlength="5">{{ comment_form_data.content if comment_form_data else '' }}</textarea>
-                        {% if comment_errors and comment_errors.content %}
-                        <p class="form-error">{{ comment_errors.content }}</p>
-                        {% endif %}
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">Post Comment</button>
-                </form>
-                {% endif %}
-            </div>
-        </section>
+        {% if post_tags %}
+        <footer class="post-foot">
+            <span class="label">Topics</span>
+            <ul class="chips" role="list">
+                {% for tag in post_tags %}<li class="chip chip--tag" {% if tag.color %}style="--tag-color: {{ tag.color }}"{% endif %}>{{ tag.name }}</li>{% endfor %}
+            </ul>
+        </footer>
+        {% endif %}
     </div>
 </article>
+
+<section class="section section--surface comments" aria-labelledby="comments-title">
+    <div class="container container--read">
+        <h2 class="section-title section-title--sm" id="comments-title">
+            Discussion {% if comment_count %}<span class="muted">({{ comment_count }})</span>{% endif %}
+        </h2>
+
+        {% if comments %}
+        <ol class="thread" role="list">
+            {% for comment in comments %}
+            <li class="comment" data-reveal>
+                <span class="avatar avatar--md">{{ comment.author_name[:1]|upper }}</span>
+                <div class="comment__body">
+                    <p class="comment__head"><strong>{{ comment.author_name }}</strong>
+                        {% if comment.created_at %}<time datetime="{{ comment.created_at.isoformat() }}">{{ comment.created_at.strftime('%b %d, %Y') }}</time>{% endif %}</p>
+                    <p class="comment__text">{{ comment.content }}</p>
+                    {% set replies = comment.approved_replies %}
+                    {% if replies %}
+                    <ol class="thread thread--replies" role="list">
+                        {% for reply in replies %}
+                        <li class="comment">
+                            <span class="avatar avatar--sm">{{ reply.author_name[:1]|upper }}</span>
+                            <div class="comment__body">
+                                <p class="comment__head"><strong>{{ reply.author_name }}</strong>
+                                    {% if reply.created_at %}<time datetime="{{ reply.created_at.isoformat() }}">{{ reply.created_at.strftime('%b %d, %Y') }}</time>{% endif %}</p>
+                                <p class="comment__text">{{ reply.content }}</p>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                    {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ol>
+        {% else %}
+        <p class="comments__empty">No comments yet — start the conversation.</p>
+        {% endif %}
+
+        <div class="card comment-form" id="comment-form">
+            {% if comment_success %}
+            <div class="success">
+                <span class="icon-tile">{{ ui.icon('check') }}</span>
+                <h3>Thanks for your comment</h3>
+                <p>It’s been submitted and will appear once approved.</p>
+            </div>
+            {% else %}
+            <form class="form" method="POST" action="{{ url_for('app.blog_add_comment', slug=post.slug) }}#comment-form" novalidate>
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+                <h3 class="comment-form__title">Leave a comment</h3>
+                <div class="form__row">
+                    <div class="field">
+                        <label class="field__label" for="author_name">Name <span class="req">*</span></label>
+                        <input class="input" type="text" id="author_name" name="author_name" required minlength="2" autocomplete="name"
+                            value="{{ comment_form_data.author_name or '' }}" {% if comment_errors.author_name %}aria-invalid="true" aria-describedby="author_name-error"{% endif %}>
+                        {% if comment_errors.author_name %}<p class="field__error" id="author_name-error">{{ comment_errors.author_name }}</p>{% endif %}
+                    </div>
+                    <div class="field">
+                        <label class="field__label" for="author_email">Email <span class="opt">(not published)</span></label>
+                        <input class="input" type="email" id="author_email" name="author_email" required autocomplete="email"
+                            value="{{ comment_form_data.author_email or '' }}" {% if comment_errors.author_email %}aria-invalid="true" aria-describedby="author_email-error"{% endif %}>
+                        {% if comment_errors.author_email %}<p class="field__error" id="author_email-error">{{ comment_errors.author_email }}</p>{% endif %}
+                    </div>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="content">Comment <span class="req">*</span></label>
+                    <textarea class="input" id="content" name="content" required minlength="5"
+                        {% if comment_errors.content %}aria-invalid="true" aria-describedby="content-error"{% endif %}>{{ comment_form_data.content or '' }}</textarea>
+                    {% if comment_errors.content %}<p class="field__error" id="content-error">{{ comment_errors.content }}</p>{% endif %}
+                </div>
+                <div><button type="submit" class="btn btn--primary">Post comment {{ ui.icon('arrow') }}</button></div>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</section>
 {% endblock %}
